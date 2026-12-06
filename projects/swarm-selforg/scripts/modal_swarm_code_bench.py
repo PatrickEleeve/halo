@@ -124,8 +124,11 @@ def run_model_on_scales(
 
 @app.local_entrypoint()
 def main(
+    ours_model: str = "/mnt/out/grpo/r4_online/merged",
+    ours_tag: str = "grpo_r4_online",
     ours_scales: str = "8,16,32,64,256,512,1024",
     base_scales: str = "8,16,32,64,256,512,1024",
+    skip_base: bool = False,
     out_path: str = "docs/swarm_code_bench_results.json",
     trace_dir: str = "space/traces",
     seed: int = 950_000,
@@ -135,24 +138,28 @@ def main(
     base_list = [int(x.strip()) for x in base_scales.split(",") if x.strip()]
 
     h_ours = run_model_on_scales.spawn(
-        OURS_MODEL,
-        "grpo_r3_selfplay",
+        ours_model,
+        ours_tag,
         ours_list,
         record_trace=True,
         seed=seed,
         max_ticks=max_ticks,
     )
-    h_base = run_model_on_scales.spawn(
-        BASE_MODEL,
-        "base_qwen3_4b",
-        base_list,
-        record_trace=False,
-        seed=seed,
-        max_ticks=max_ticks,
+    h_base = (
+        None
+        if skip_base
+        else run_model_on_scales.spawn(
+            BASE_MODEL,
+            "base_qwen3_4b",
+            base_list,
+            record_trace=False,
+            seed=seed,
+            max_ticks=max_ticks,
+        )
     )
 
     res_ours = h_ours.get()
-    res_base = h_base.get()
+    res_base = h_base.get() if h_base is not None else None
 
     # Write compact visualization trace JSONs for every N
     tdir = Path(trace_dir)
@@ -167,7 +174,33 @@ def main(
         print(f"Wrote {tpath} ({kb:.2f} KB)", flush=True)
 
     total_trace_kb = round(sum(trace_sizes_kb.values()), 2)
-    total_gpu_s = round(res_ours["total_s"] + res_base["total_s"], 1)
+    out = Path(out_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    existing_models: dict[str, Any] = {}
+    if out.exists():
+        try:
+            existing_models = json.loads(out.read_text(encoding="utf-8")).get("models", {})
+        except Exception:
+            existing_models = {}
+
+    if res_base is not None:
+        existing_models["base_qwen3_4b"] = {
+            "model_path": BASE_MODEL,
+            "scales": res_base["scales"],
+            "total_s": res_base["total_s"],
+            "est_usd": res_base["est_usd"],
+            "results": res_base["results"],
+        }
+    existing_models[ours_tag] = {
+        "model_path": ours_model,
+        "scales": res_ours["scales"],
+        "total_s": res_ours["total_s"],
+        "est_usd": res_ours["est_usd"],
+        "results": res_ours["results"],
+    }
+
+    total_gpu_s = round(sum(m.get("total_s", 0.0) for m in existing_models.values()), 1)
     total_est_usd = round(total_gpu_s / 3600.0 * H100_USD_PER_HR, 3)
 
     summary_payload = {
@@ -175,37 +208,22 @@ def main(
         "seed": seed,
         "max_ticks": max_ticks,
         "p_crash": 0.05,
+        "active_trace_model": ours_tag,
         "total_gpu_s": total_gpu_s,
         "est_usd": total_est_usd,
         "trace_sizes_kb": trace_sizes_kb,
         "total_trace_kb": total_trace_kb,
-        "models": {
-            "base_qwen3_4b": {
-                "model_path": BASE_MODEL,
-                "scales": res_base["scales"],
-                "total_s": res_base["total_s"],
-                "est_usd": res_base["est_usd"],
-                "results": res_base["results"],
-            },
-            "grpo_r3_selfplay": {
-                "model_path": OURS_MODEL,
-                "scales": res_ours["scales"],
-                "total_s": res_ours["total_s"],
-                "est_usd": res_ours["est_usd"],
-                "results": res_ours["results"],
-            },
-        },
+        "models": existing_models,
     }
 
-    out = Path(out_path)
-    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary_payload, indent=2), encoding="utf-8")
-    print(f"\nSaved combined results to {out} (total_gpu_s={total_gpu_s}s, ~${total_est_usd}, traces={total_trace_kb} KB)")
+    print(f"\nSaved combined results to {out} (run_gpu_s={res_ours['total_s']}s, ~${res_ours['est_usd']}, traces={total_trace_kb} KB)")
 
     # Print Base vs Ours comparison table
-    base_by_n = {r["N"]: r for r in res_base["results"]}
+    base_rows = existing_models.get("base_qwen3_4b", {}).get("results", [])
+    base_by_n = {r["N"]: r for r in base_rows}
     ours_by_n = {r["N"]: r for r in res_ours["results"]}
-    print("\n=== SwarmCodeBench: Base Qwen3-4B vs Ours (GRPO r3_selfplay) ===")
+    print(f"\n=== SwarmCodeBench: Base Qwen3-4B vs Ours ({ours_tag}) ===")
     print(f"{'N':>5} | {'Base DAG%':>9} | {'Base Test%':>10} | {'Ours DAG%':>9} | {'Ours Test%':>10} | {'Grants':>6} | {'Reclaims':>8} | {'Parse%':>6}")
     print("-" * 82)
     for n in sorted(set(base_by_n) | set(ours_by_n)):

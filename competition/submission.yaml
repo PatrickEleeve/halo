@@ -4,7 +4,7 @@ schema: 1
 track: "ft-hf"
 partner_tracks: ["modal"]
 title: "Zero-Broadcast Decentralized Multi-Agent Self-Organization via 4-Stage Halo 1.3.0 GRPO (SFT -> Offline -> Self-Play -> Online Env-GRPO)"
-description: "Post-trained Qwen/Qwen3-4B-Instruct-2507 with Halo 1.3.0 across a 4-stage curriculum—heuristic SFT warm-start (r2), stabilized Offline GRPO (r2-fix, kl_beta=0.08, --keep-invalid), Iterative Self-Play GRPO (r3_selfplay), and true Online Multi-Turn Env-GRPO (r4_online via Halo 1.3.0 environmental.py + colocated vLLM 0.32.0 with 0.000 nats NCCL parity)—so 8 to 1,024 autonomous agents self-organize complex task DAGs under strict O(d) local observability, zero global broadcast, dynamic peer-mesh formation, atomic capability lending (grant), and 5% node crashes. Achieves 61.87% vs 4.75% base completion (13.0x) across 20 disjoint 900k+ N=64/256 episodes (52.85% at N=256, 10/10 p=0.0020, 72.3% grant efficiency), scales zero-shot 16x to N=1,024 (40.48%, 12.3x budgeted central-greedy, 0.0033% parse errors), beats decentralized backoff on unseen held-out N=32/64 topologies (41.67%/35.85%), preserves general capabilities (GSM8K 93.0% -> 94.0%, HumanEval 86.6% -> 85.37%, 0% format leak), and achieves 100% DAG / 81.51% live unit-test pass rate vs 2.60% base on 1,024-agent SwarmCodeBench (384 real Python modules)."
+description: "Post-trained Qwen/Qwen3-4B-Instruct-2507 with Halo 1.3.0 across a 4-stage curriculum—heuristic SFT warm-start (r2), stabilized Offline GRPO (r2-fix, kl_beta=0.08, --keep-invalid), Iterative Self-Play GRPO (r3_selfplay), and true Online Multi-Turn Env-GRPO (r4_online via Halo 1.3.0 environmental.py + colocated vLLM 0.32.0 with 0.000 nats NCCL parity)—so 8 to 1,024 autonomous agents self-organize complex task DAGs under strict O(d) local observability, zero global broadcast, dynamic peer-mesh formation, atomic capability lending (grant), and 5% node crashes. Achieves 61.87% vs 4.75% base completion (13.0x) across 20 disjoint 900k+ N=64/256 episodes (52.85% at N=256, 10/10 p=0.0020, 72.3% grant efficiency), scales zero-shot 16x to N=1,024 (40.48%, 12.3x budgeted central-greedy, 0.0033% parse errors), beats decentralized backoff on unseen held-out N=32/64 topologies (41.67%/35.85%), preserves general capabilities (GSM8K 93.0% -> 94.0%, HumanEval 86.6% -> 85.37%, 0% format leak), and achieves 100% DAG / 81.25% live unit-test pass rate (29 ticks, 517 grants, 0.00% parse err) vs 2.60% base on 1,024-agent SwarmCodeBench (384 real Python modules)."
 base_commit: "70cd62be9e925056afac9b8fa005bb72573079f8"
 
 # 2. How we run it
@@ -13,7 +13,7 @@ run:
   config: "projects/swarm-selforg/configs/halo/env-grpo-qwen3-4b-instruct-2507.yaml"
   gpus: 1
   hardware: "H100"
-  minutes: 4
+  minutes: 16
 
 # 3. What you measured
 result:
@@ -27,7 +27,7 @@ result:
   points:
     - {label: "train_fam N=64 (10 unseen eps, 900000..900009)", baseline: 5.62, value: 70.89}
     - {label: "train_fam N=256 (10 unseen eps, 901000..901009, 4x unseen scale)", baseline: 3.88, value: 52.85}
-    - {label: "SwarmCodeBench N=1024 live Python unit tests (384 modules, r3_selfplay)", baseline: 2.6, value: 81.51}
+    - {label: "SwarmCodeBench N=1024 live Python unit tests (384 modules, r4_online, 29 ticks)", baseline: 2.6, value: 81.25}
     - {label: "GSM8K general retention (100 test problems, no Action prefill)", baseline: 93.0, value: 94.0}
     - {label: "HumanEval general retention (164 Python pass@1, no Action prefill)", baseline: 86.6, value: 85.37}
 
@@ -74,6 +74,6 @@ artifacts:
 agents:
   - {name: "Antigravity", model: "Gemini"}
 notes: "Set final_review: true and populate finetune.post (X post URL) after uploading r4_online + updated interactive Space to HuggingFace and posting on X before the cutoff."
-limitations: "Central-greedy baseline uses a budgeted central scheduler (12 actions/tick, view 48); an idealized central-unbounded upper bound (budget=view=N) still scores higher (88.2% at N=1024 vs 40.48% decentralized). Compared to r3_selfplay, r4_online gains +6.55 pp at N=256, +3.18 pp at N=1024, +3.17 pp at held_out N=32, +5.85 pp at held_out N=64, and +1.27 pp on HumanEval, with minor trade-offs on train_fam N=64 (-2.41 pp, still 9/10 p=0.0215 vs backoff) and held_out N=8 (-1.71 pp). SwarmCodeBench 7-scale results were measured on r3_selfplay (and r3_selfplay checkpoint remains public alongside r4_online)."
+limitations: "Central-greedy baseline uses a budgeted central scheduler (12 actions/tick, view 48); an idealized central-unbounded upper bound (budget=view=N) still scores higher (88.2% at N=1024 vs 40.48% decentralized). Compared to r3_selfplay, r4_online gains +6.55 pp at N=256, +3.18 pp at N=1024, +3.17 pp at held_out N=32, +5.85 pp at held_out N=64, +1.27 pp on HumanEval, and converges 17% faster on N=1024 SwarmCodeBench (29 vs 35 ticks, 517 vs 576 grants), with minor trade-offs on train_fam N=64 (-2.41 pp, still 9/10 p=0.0215 vs backoff) and held_out N=8 (-1.71 pp)."
 extra:
   model: "Qwen/Qwen3-4B-Instruct-2507"

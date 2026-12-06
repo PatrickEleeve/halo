@@ -91,7 +91,8 @@ def evaluate_model(
     llm = LLM(
         model_path,
         dtype="bfloat16",
-        max_model_len=4096,
+        max_model_len=3072,
+        max_num_seqs=1024,
         gpu_memory_utilization=gpu_memory_utilization,
         enable_prefix_caching=True,
         max_num_batched_tokens=32768,
@@ -143,6 +144,9 @@ def evaluate_model(
             raw = (ACTION_PREFILL + out.outputs[0].text).strip()
             per_env_acts.setdefault(idx, {})[aid] = raw.splitlines()[0] if raw else ""
 
+        if (tick + 1) % 10 == 0 or tick == 0:
+            elapsed_t = time.time() - t0
+            print(f"[eval] tick {tick + 1:02d}/{max_ticks} | batch={len(msgs)} | elapsed={elapsed_t:.1f}s", flush=True)
         for idx, env in enumerate(envs):
             if done_flags[idx]:
                 continue

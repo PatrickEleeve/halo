@@ -822,7 +822,7 @@
           </div>
         </div>
         <div class="hud-meta" id="hudMeta">
-          Model: grpo/r3_selfplay/merged<br />
+          Model: grpo/r4_online/merged<br />
           Parse err: 0.00% &middot; Guard viol: 0.00%<br />
           Services: &mdash;
         </div>
@@ -989,9 +989,9 @@
     <li><strong>Live Real-Task Dual-Plane Coding Swarm (ICRN 16 GB GPU, 20s runtime):</strong> Running <code>scripts/demo_real_coding_swarm.py</code> with one loaded <code>grpo/r3_selfplay/merged</code> instance, 8 agents self-organized a 6-module dependent Python analytics pipeline DAG in 23 ticks (0/184 parse errors; including live lease recovery <code>A03 -&gt; Action: reclaim T001</code> at tick 7), and 4 distinct agents synthesized 5/6 real Python modules passing live unit tests on the first try.</li>
   </ul>
 
-  <h3>3.4 <code>SwarmCodeBench</code>: Dual-Plane Python Synthesis &amp; Live Unit-Test Scaling (<code>N = 8 &rarr; 1,024</code>, <code>r3_selfplay</code>)</h3>
+  <h3>3.4 <code>SwarmCodeBench</code>: Dual-Plane Python Synthesis &amp; Live Unit-Test Scaling (<code>N = 8 &rarr; 1,024</code>, <code>r4_online</code>)</h3>
   <p>
-    On <code>SwarmCodeBench</code> (seed <code>950000</code>, <code>max_ticks=60</code>, 5% node crashes, scarce <code>s2</code> capability, isolated live Python unit-test execution), the same single 4B weight (<code>grpo/r3_selfplay/merged</code>) handles both decentralized DAG coordination (<code>Action: </code> prefill) and Python module synthesis (no prefill) across all 7 scales (matching the interactive traces above):
+    On <code>SwarmCodeBench</code> (seed <code>950000</code>, <code>max_ticks=60</code>, 5% node crashes, scarce <code>s2</code> capability, isolated live Python unit-test execution), the same single champion 4B weight (<code>grpo/r4_online/merged</code>) handles both decentralized DAG coordination (<code>Action: </code> prefill) and Python module synthesis (no prefill) across all 7 scales (matching the interactive traces above; converges 17% faster at <code>N=1,024</code> in 29 ticks vs <code>r3</code>&rsquo;s 35 ticks with 517 vs 576 grants):
   </p>
   <div class="table-wrap">
     <table>
@@ -1012,11 +1012,11 @@
       <tbody>
         <tr><td class="num">8</td><td class="num">6</td><td class="num">0.00%</td><td class="num">0.00% (0/6)</td><td class="hi num">100.00%</td><td class="hi num">83.33% (5/6)</td><td class="num">0</td><td class="num">0</td><td class="num">0.00%</td><td class="num">20</td></tr>
         <tr><td class="num">16</td><td class="num">12</td><td class="num">0.00%</td><td class="num">0.00% (0/12)</td><td class="hi num">100.00%</td><td class="hi num">75.00% (9/12)</td><td class="num">2</td><td class="num">0</td><td class="num">0.00%</td><td class="num">21</td></tr>
-        <tr><td class="num">32</td><td class="num">24</td><td class="num">83.33%</td><td class="num">62.50% (15/24)</td><td class="hi num">100.00%</td><td class="hi num">83.33% (20/24)</td><td class="num">16</td><td class="num">0</td><td class="num">0.00%</td><td class="num">25</td></tr>
-        <tr><td class="num">64</td><td class="num">48</td><td class="num">66.67%</td><td class="num">47.92% (23/48)</td><td class="hi num">100.00%</td><td class="hi num">79.17% (38/48)</td><td class="num">32</td><td class="num">3</td><td class="num">0.00%</td><td class="num">26</td></tr>
-        <tr><td class="num">256</td><td class="num">144</td><td class="num">15.97%</td><td class="num">5.56% (8/144)</td><td class="hi num">100.00%</td><td class="hi num">81.25% (117/144)</td><td class="num">144</td><td class="num">6</td><td class="num">0.00%</td><td class="num">26</td></tr>
-        <tr><td class="num">512</td><td class="num">288</td><td class="num">10.42%</td><td class="num">5.21% (15/288)</td><td class="hi num">100.00%</td><td class="hi num">80.56% (232/288)</td><td class="num">258</td><td class="num">2</td><td class="num">0.00%</td><td class="num">28</td></tr>
-        <tr><td class="num"><strong>1,024</strong></td><td class="num"><strong>384</strong></td><td class="num">7.03%</td><td class="num">2.60% (10/384)</td><td class="hi num">100.00%</td><td class="hi num">81.51% (313/384)</td><td class="num"><strong>576</strong></td><td class="num"><strong>22</strong></td><td class="num"><strong>0.00%</strong></td><td class="num"><strong>35</strong></td></tr>
+        <tr><td class="num">32</td><td class="num">24</td><td class="num">83.33%</td><td class="num">62.50% (15/24)</td><td class="hi num">100.00%</td><td class="hi num">83.33% (20/24)</td><td class="num">16</td><td class="num">1</td><td class="num">0.00%</td><td class="num">27</td></tr>
+        <tr><td class="num">64</td><td class="num">48</td><td class="num">66.67%</td><td class="num">47.92% (23/48)</td><td class="hi num">100.00%</td><td class="hi num">79.17% (38/48)</td><td class="num">32</td><td class="num">2</td><td class="num">0.00%</td><td class="num">26</td></tr>
+        <tr><td class="num">256</td><td class="num">144</td><td class="num">15.97%</td><td class="num">5.56% (8/144)</td><td class="hi num">100.00%</td><td class="hi num">81.25% (117/144)</td><td class="num">142</td><td class="num">6</td><td class="num">0.00%</td><td class="num">25</td></tr>
+        <tr><td class="num">512</td><td class="num">288</td><td class="num">10.42%</td><td class="num">5.21% (15/288)</td><td class="hi num">100.00%</td><td class="hi num">80.56% (232/288)</td><td class="num">256</td><td class="num">3</td><td class="num">0.00%</td><td class="num">26</td></tr>
+        <tr><td class="num"><strong>1,024</strong></td><td class="num"><strong>384</strong></td><td class="num">7.03%</td><td class="num">2.60% (10/384)</td><td class="hi num">100.00%</td><td class="hi num">81.25% (312/384)</td><td class="num"><strong>517</strong></td><td class="num"><strong>17</strong></td><td class="num"><strong>0.00%</strong></td><td class="num"><strong>29</strong></td></tr>
       </tbody>
     </table>
   </div>
@@ -1098,13 +1098,13 @@ python3 projects/swarm-selforg/scripts/run_submission_eval.py \
         { id: "cunbound", label: "central-unbounded (Oracle UB)", color: "#94a3b8", width: 1.6, dash: "2,4", visible: false, values: [99.2, 97.5, 97.1, 95.52, 94.21, null, 88.2] }
       ]
     },
-    // Verified SwarmCodeBench results (docs/swarm_code_bench_results.json, Modal H100 ap-xN5mKuBl4zBHec0FE40QHX, r3_selfplay).
+    // Verified SwarmCodeBench results (docs/swarm_code_bench_results.json, Modal H100 ap-gIYu6ifBoDEB30e9j21RRt, r4_online).
     // Scales: [8, 16, 32, 64, 256, 512, 1024].
     codeBench: {
-      note: '<strong>SwarmCodeBench (<code>r3_selfplay</code>, Modal H100, Seed 950000, 5% Crash):</strong> Same single 4B weight achieves <strong>100.0% DAG completion</strong> across all 7 scales up to <code>N=1,024</code> (384 modules, <strong>81.51%</strong> live unit tests = 313/384, 576 grants, 22 reclaims, 0.00% parse err), while Base <code>Qwen3-4B</code> collapses to <code>7.03%</code> DAG / <code>2.60%</code> live unit tests (10/384) with 0 grants.',
+      note: '<strong>SwarmCodeBench (<code>r4_online</code>, Modal H100, Seed 950000, 5% Crash):</strong> Same single champion 4B weight achieves <strong>100.0% DAG completion</strong> across all 7 scales up to <code>N=1,024</code> in <strong>29 ticks</strong> (384 modules, <strong>81.25%</strong> live unit tests = 312/384 [31.3&times; Base], 517 grants, 17 reclaims, 0.00% parse err), while Base <code>Qwen3-4B</code> collapses to <code>7.03%</code> DAG / <code>2.60%</code> live unit tests (10/384) with 0 grants.',
       series: [
-        { id: "cb_ours_dag", label: "GRPO r3 — DAG Completion %", color: "#34d399", width: 3.2, visible: true, values: [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0] },
-        { id: "cb_ours_pass", label: "GRPO r3 — Live Unit-Test Pass %", color: "#22d3ee", width: 2.8, dash: "5,3", visible: true, values: [83.33, 75.0, 83.33, 79.17, 81.25, 80.56, 81.51] },
+        { id: "cb_ours_dag", label: "Online Env-GRPO r4 — DAG Completion %", color: "#34d399", width: 3.2, visible: true, values: [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0] },
+        { id: "cb_ours_pass", label: "Online Env-GRPO r4 — Live Unit-Test Pass %", color: "#22d3ee", width: 2.8, dash: "5,3", visible: true, values: [83.33, 75.0, 83.33, 79.17, 81.25, 80.56, 81.25] },
         { id: "cb_base_dag", label: "Base Qwen3-4B — DAG Completion %", color: "#f87171", width: 2.2, visible: true, values: [0.0, 0.0, 83.33, 66.67, 15.97, 10.42, 7.03] },
         { id: "cb_base_pass", label: "Base Qwen3-4B — Live Unit-Test Pass %", color: "#fbbf24", width: 2.0, dash: "4,4", visible: true, values: [0.0, 0.0, 62.5, 47.92, 5.56, 5.21, 2.6] }
       ]
@@ -1735,7 +1735,7 @@ python3 projects/swarm-selforg/scripts/run_submission_eval.py \
 
     const s = trace.summary || {};
     hudMeta.innerHTML =
-      `Model: ${escapeHtml(trace.model || "grpo/r3_selfplay/merged")}<br/>` +
+      `Model: ${escapeHtml(trace.model || "grpo/r4_online/merged")}<br/>` +
       `Parse err: ${(s.parse_err_pct ?? 0).toFixed(3)}% &middot; Guard viol: ${(s.guard_viol_pct ?? 0).toFixed(2)}%<br/>` +
       `Services: ${trace.n_services ?? "—"} &middot; Final DAG: ${(s.dag_completion_pct ?? 0).toFixed(1)}%`;
 
