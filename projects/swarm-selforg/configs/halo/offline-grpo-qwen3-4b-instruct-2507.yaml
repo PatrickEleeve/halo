@@ -1,0 +1,16 @@
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+dataset: data/offline_grpo.jsonl
+advantage_method: quantile_norm
+loss_type: dapo
+kl_beta: 0.0
+initial_min_log_prob: -0.5
+max_prompt_length: 1200
+max_completion_length: 96
+learning_rate: 5.0e-6
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+num_train_epochs: 1.0

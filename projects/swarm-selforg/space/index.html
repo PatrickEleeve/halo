@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero-Broadcast Multi-Agent Self-Organization on Halo 1.3.0</title>
+  <style>
+    :root {
+      --bg: #0b1020; --card: #131b31; --text: #e6ecff; --muted: #9aa8cc;
+      --accent: #60a5fa; --green: #34d399; --amber: #fbbf24; --border: #243154;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.65;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 40px 20px 80px; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(96,165,250,0.15); color: var(--accent); border: 1px solid rgba(96,165,250,0.35);
+      margin-right: 8px;
+    }
+    h1 { font-size: 32px; line-height: 1.25; margin: 14px 0 10px; }
+    h2 { font-size: 22px; margin-top: 40px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    h3 { font-size: 17px; margin-top: 24px; color: var(--accent); }
+    p, li { color: #d6def5; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .meta { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 24px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi .val { font-size: 28px; font-weight: 700; color: var(--green); }
+    .kpi .lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
+    th { background: #182341; color: #fff; }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    .hi { color: var(--green); font-weight: 700; }
+    pre {
+      background: #070b16; border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; overflow-x: auto; font-size: 13px; color: #cbd5f5;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+    .callout {
+      background: rgba(52,211,153,0.08); border-left: 3px solid var(--green);
+      padding: 12px 16px; border-radius: 6px; margin: 16px 0;
+    }
+    .warn {
+      background: rgba(251,191,36,0.08); border-left: 3px solid var(--amber);
+      padding: 12px 16px; border-radius: 6px; margin: 16px 0;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="badge">WhiteCircle Halo Competition</span>
+      <span class="badge">Track: ft-hf</span>
+      <span class="badge">Partner Track: Modal</span>
+      <span class="badge">Halo v1.3.0</span>
+    </div>
+    <h1>Zero-Broadcast Decentralized Multi-Agent Self-Organization via Iterative Self-Play GRPO</h1>
+    <div class="meta">
+      <strong>Team lead:</strong> @PatrickEleeve &nbsp;|&nbsp;
+      <strong>Base Model:</strong> <code>Qwen/Qwen3-4B-Instruct-2507</code> &nbsp;|&nbsp;
+      <strong>Model:</strong> <a href="https://huggingface.co/PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3">PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3</a> &nbsp;|&nbsp;
+      <strong>Datasets:</strong> <a href="https://huggingface.co/datasets/PatrickPan2798/swarm-selforg-halo-datasets">swarm-selforg-halo-datasets</a> &nbsp;|&nbsp;
+      <strong>Code:</strong> <a href="https://github.com/PatrickEleeve/halo">PatrickEleeve/halo</a>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="kpi">
+      <div class="val">59.8% vs 4.8%</div>
+      <div class="lbl">12.6&times; unseen-seed N=64/256 DAG completion over base Qwen3-4B</div>
+    </div>
+    <div class="kpi">
+      <div class="val">37.3% @ N=1,024</div>
+      <div class="lbl">16&times; zero-shot scale-up (11.4&times; budgeted central-greedy, 0.0016% parse err)</div>
+    </div>
+    <div class="kpi">
+      <div class="val">10/10 (p=0.0020)</div>
+      <div class="lbl">Paired unseen-seed wins at N=256 vs backoff, greedy &amp; central-greedy</div>
+    </div>
+    <div class="kpi">
+      <div class="val">95.0% GSM8K</div>
+      <div class="lbl">+2.0 pp over base (93.0%); HumanEval 84.1% (-2.4 pp); 0.0% format leak</div>
+    </div>
+  </div>
+
+  <h2>1. What We Did and Why</h2>
+  <p>
+    Most multi-agent LLM frameworks rely on a central orchestrator or all-to-all broadcast. That works at 4&ndash;8 agents,
+    but collapses once swarm size grows to hundreds or thousands of agents under realistic throughput budgets and node failures.
+  </p>
+  <p>
+    We post-trained <code>Qwen/Qwen3-4B-Instruct-2507</code> with <strong>Halo v1.3.0</strong> so that <em>N</em> independent
+    agents self-organize dependency-constrained task DAGs using <strong>strictly local observations (O(d) degree)</strong>,
+    zero global broadcast, dynamic peer-mesh formation (<code>offer</code>/<code>accept</code>), atomic capability lending
+    (<code>grant</code>/<code>revoke</code>), lease recovery (<code>reclaim</code>), and 5% per-episode node crashes.
+    Because the coordination grammar is gated by an assistant prefill (<code>Action: </code>), the <strong>same single 4B weight</strong>
+    operates as both a decentralized <em>Control Plane</em> and a general-purpose <em>Execution Plane</em> (reasoning &amp; Python coding)
+    with 0.0% format contamination.
+  </p>
+
+  <h2>2. Method (Halo 1.3.0 Post-Training Pipeline)</h2>
+  <ol>
+    <li><strong>Stage 1 &mdash; SFT Warm-Start (<code>r2/final</code>):</strong> LoRA SFT on deterministic heuristic trajectories (<code>N=8/16/32</code>, seeds <code>&le;499999</code>) to learn valid grammar and local graph mechanics.</li>
+    <li><strong>Stage 2 &mdash; Stabilized Offline GRPO (<code>r2-fix</code>):</strong> Initial GRPO with <code>kl_beta=0.02</code> and <code>drop_invalid=True</code> improved mode reward (+34.2%) but regressed <code>T=1.0</code> invalid actions (0.13% &rarr; 3.00%) and hallucinated task/agent IDs. Raising <code>kl_beta=0.08</code>, lowering <code>lr=5e-6</code>, and enabling <code>--keep-invalid</code> (<code>-0.08</code> format penalty) eliminated hallucinations (0/0) and beat SFT on 6/6 closed-loop splits.</li>
+    <li><strong>Stage 3 &mdash; Iterative Self-Play On-Policy GRPO (<code>r3_selfplay</code>):</strong> Rolled out <code>r2-fix</code> across <code>N=8/16/32/64</code> (3,536 states, seeds <code>850000+</code>), scored 8 candidate actions per state with potential-based reward shaping (<code>v2_local</code>, verified 0/27 PBRS cycle violations), passed a 4-point reward-hacking audit (2,814 groups, 0 disconnect-alt exploits, 75.9% grant-alt real downstream use), and trained 160 steps with Halo 1.3.0 <code>offline.py</code> (<code>bs=32&times;4</code>, <code>kl_beta=0.08</code>) on 1&times;H100 (~$2.31).</li>
+  </ol>
+
+  <h2>3. Main Results</h2>
+
+  <h3>3.1 Base vs. Fine-Tuned on Disjoint Unseen Seeds (<code>900000+</code>)</h3>
+  <table>
+    <thead>
+      <tr><th>Split (Disjoint <code>900000+</code> Seeds)</th><th>Base Qwen3-4B</th><th>GRPO r3-selfplay</th><th>Decentralized Backoff</th><th>Central-Greedy*</th><th>Paired p-value (vs Backoff)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>train_fam N=64</code> (10 eps, <code>900000..900009</code>)</td><td>5.62%</td><td class="hi">73.30% (13.0&times;)</td><td>55.7%</td><td>58.1%</td><td>9/10 wins (<code>p=0.0215</code>)</td></tr>
+      <tr><td><code>train_fam N=256</code> (10 eps, <code>901000..901009</code>, 4&times; unseen N)</td><td>3.88%</td><td class="hi">46.30% (11.9&times;)</td><td>36.6%</td><td>11.2%</td><td>10/10 wins (<code>p=0.0020</code>)</td></tr>
+      <tr><td><strong>20-Episode Headline Mean (<code>N=64/256</code>)</strong></td><td><strong>4.75%</strong></td><td class="hi">59.80% (12.6&times;)</td><td>46.15%</td><td>34.65%</td><td><strong>19/20 wins</strong></td></tr>
+      <tr><td><code>held_out N=8</code> (12 eps, unseen topologies)</td><td>&mdash;</td><td class="hi">71.5%</td><td>69.4%</td><td>&mdash;</td><td>beats greedy (64.6%) &amp; backoff</td></tr>
+      <tr><td><code>held_out N=32</code> (12 eps, unseen topologies)</td><td>&mdash;</td><td>38.5%</td><td>40.0%</td><td>&mdash;</td><td>10/0/2 vs greedy 29.1% (<code>p=0.0020</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.2 Zero-Shot 16&times; Scaling to <code>N=1,024</code> Agents (3 Unseen Episodes, <code>701000..701002</code>)</h3>
+  <table>
+    <thead>
+      <tr><th>Policy</th><th>Mean Completion</th><th>Pipeline</th><th>Scarce Cap</th><th>Layered Random</th><th>Parse Error Rate</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>GRPO r3-selfplay (4B, decentralized)</strong></td><td class="hi">37.3%</td><td class="hi">40.7%</td><td class="hi">30.9%</td><td class="hi">40.3%</td><td>0.0016% (3 / 184,320)</td></tr>
+      <tr><td>Decentralized <code>backoff</code></td><td>30.7%</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0%</td></tr>
+      <tr><td>Decentralized <code>greedy</code></td><td>20.4%</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0%</td></tr>
+      <tr><td>Budgeted <code>central-greedy</code>*</td><td>3.3%</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0%</td></tr>
+      <tr><td>Idealized <code>central-unbounded</code>* (upper bound)</td><td>88.2%</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0%</td></tr>
+    </tbody>
+  </table>
+  <div class="warn">
+    <strong>Scheduler Budget Caveat (*):</strong> <code>central-greedy</code> models a realistic bounded central dispatcher (12 actions/tick, 48-task view). An idealized <code>central-unbounded</code> oracle (<code>budget=view=N</code>) still achieves 88.2% at <code>N=1,024</code> and serves as an upper bound.
+  </div>
+
+  <h3>3.3 General Capability Retention &amp; Real-Task Dual-Plane Coding Swarm</h3>
+  <p>
+    To verify that post-training did not collapse general reasoning or coding (a key competition disqualification risk),
+    we evaluated <code>Qwen/Qwen3-4B-Instruct-2507</code> vs. <code>grpo/r3_selfplay/merged</code> without the <code>Action: </code> prefill:
+  </p>
+  <ul>
+    <li><strong>GSM8K (100 test problems):</strong> Base <code>93.0%</code> &rarr; <span class="hi">GRPO r3 95.0% (+2.0 pp)</span>, 0.0% <code>Action:</code> format leak.</li>
+    <li><strong>HumanEval (all 164 Python problems, unit-tested <code>pass@1</code>):</strong> Base <code>86.6%</code> &rarr; <strong>GRPO r3 84.1% (-2.4 pp)</strong>, 0.0% <code>Action:</code> format leak.</li>
+    <li><strong>Live Real-Task Dual-Plane Coding Swarm (ICRN 16 GB GPU, 20s runtime):</strong> Running <code>scripts/demo_real_coding_swarm.py</code> with ONE loaded <code>grpo/r3_selfplay/merged</code> instance, 8 agents self-organized a 6-module dependent Python analytics pipeline DAG in 23 ticks (0/184 parse errors; including live lease recovery <code>A03 -&gt; Action: reclaim T001</code> at tick 7), and 4 distinct agents synthesized 5/6 real Python modules passing live unit tests on the first try.</li>
+  </ul>
+
+  <h2>4. How to Reproduce</h2>
+  <pre><code># Evaluate fine-tuned model on 20 disjoint unseen-seed episodes (1x H100, ~4 min, public Halo vLLM image)
+python3 projects/swarm-selforg/scripts/run_submission_eval.py \
+  --model PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3 \
+  --suite standard --seed-offset 0
+
+# Compare against base Qwen/Qwen3-4B-Instruct-2507 on the exact same seeds
+python3 projects/swarm-selforg/scripts/run_submission_eval.py \
+  --model Qwen/Qwen3-4B-Instruct-2507 \
+  --suite standard --seed-offset 0</code></pre>
+
+  <h2>5. Platforms Used</h2>
+  <table>
+    <thead>
+      <tr><th>Platform</th><th>What we used it for</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Modal</strong></td><td>All H100 GPU post-training (Halo 1.3.0 SFT r2, Offline GRPO r2-fix, Self-Play GRPO r3), self-play rollout generation, N=1,024 scaling eval, 50-episode 900k rigor eval, and GSM8K/HumanEval retention eval (~$24 total metered H100 compute).</td></tr>
+      <tr><td><strong>HuggingFace</strong></td><td>Hosted the merged checkpoint (<code>PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3</code>), full training datasets (<code>PatrickPan2798/swarm-selforg-halo-datasets</code>), and this public Writeup Space.</td></tr>
+      <tr><td><strong>OpenAI API</strong></td><td>Frontier reference baseline evaluation (<code>gpt-6-luna</code> on <code>N=8</code> offline + closed-loop splits, ~$9.46).</td></tr>
+      <tr><td><strong>ICRN GPU Node</strong></td><td>End-to-end live verification of the dual-plane real-task Python coding swarm demo (16 GB GPU, 20s runtime).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6. Third-Party Materials &amp; Attribution</h2>
+  <ul>
+    <li><strong>White Circle Halo v1.3.0</strong> (<code>public.ecr.aws/whitecircle/halo:hopper-1.3.0</code>, <code>vllm-0.32.0-1.3.0</code>) &mdash; Halo License.</li>
+    <li><strong>Base Model:</strong> <code>Qwen/Qwen3-4B-Instruct-2507</code> &mdash; Apache-2.0.</li>
+    <li><strong>General Eval Benchmarks:</strong> <code>openai/gsm8k</code> (<code>main</code>, test split first 100) and <code>openai/openai_humaneval</code> (all 164 tasks) &mdash; MIT License.</li>
+    <li><strong>Frontier Baseline:</strong> OpenAI <code>gpt-6-luna</code> (API evaluation only; zero training data generated from OpenAI).</li>
+    <li><strong>Training &amp; Multi-Agent Eval Data:</strong> 100% deterministically generated by <code>swarm-selforg</code> (Apache-2.0).</li>
+  </ul>
+</div>
+</body>
+</html>

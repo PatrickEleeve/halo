@@ -1,0 +1,37 @@
+model_name_or_path: /mnt/out/grpo/r2_kl08/merged
+dataset: data/env_grpo_train.jsonl  # Halo refuses dataset on the CLI; set it here
+environment_type: swarm_selforg
+# > env max_ticks (60): empty-turn / length-cutoff nudge turns do not advance the tick,
+# so max_turns == max_ticks would mark any nudged episode truncated before the env ends.
+max_turns: 72
+rewards:
+  - source: environment
+environment_kwargs:
+  teammate_policy: "heuristic:mix"
+  teammate_mix: {greedy: 0.4, backoff: 0.4, random: 0.1, idle: 0.1}
+  env_cfg: {max_ticks: 60, lease_ttl: 4, max_claims: 2}
+  reward_cfg: {rule: "v2_local", v2_cap_cover_use_gated: true}
+rollout_thinking: true  # Qwen3-4B-Instruct-2507 is non-thinking (no <think> switch in chat_template)
+rollout_temperature: 0.8
+rollout_max_tokens: 48
+rollout_max_episode_tokens: 24576  # 60-tick horizon (~2x 30-tick N=8 max ~10.9k tokens)
+max_prompt_length: 1024
+max_completion_length: 48
+num_generations: 8
+scale_rewards: batch
+drop_degenerate_groups: true
+beta: 0.05  # Halo environmental GRPO uses `beta` (offline GRPO uses `kl_beta`)
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+learning_rate: 1.0e-6
+lr_scheduler_type: cosine
+warmup_steps: 10  # Halo rejects warmup_ratio; always use warmup_steps
+num_train_epochs: 1.0
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+gradient_checkpointing: true
+bf16: true
+save_completions: true
+context_fields: [family, seed, gen_cfg_json, focal_agent, teammate_seed]
