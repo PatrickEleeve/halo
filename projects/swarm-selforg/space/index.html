@@ -65,8 +65,8 @@
     <div class="meta">
       <strong>Team lead:</strong> @PatrickEleeve &nbsp;|&nbsp;
       <strong>Base Model:</strong> <code>Qwen/Qwen3-4B-Instruct-2507</code> &nbsp;|&nbsp;
-      <strong>Model:</strong> <a href="https://huggingface.co/PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3">PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3</a> &nbsp;|&nbsp;
-      <strong>Datasets:</strong> <a href="https://huggingface.co/datasets/PatrickPan2798/swarm-selforg-halo-datasets">swarm-selforg-halo-datasets</a> &nbsp;|&nbsp;
+      <strong>Model:</strong> <a href="https://huggingface.co/Patrick34811/swarm-selforg-qwen3-4b-grpo-r3">Patrick34811/swarm-selforg-qwen3-4b-grpo-r3</a> &nbsp;|&nbsp;
+      <strong>Datasets:</strong> <a href="https://huggingface.co/datasets/Patrick34811/swarm-selforg-halo-datasets">swarm-selforg-halo-datasets</a> &nbsp;|&nbsp;
       <strong>Code:</strong> <a href="https://github.com/PatrickEleeve/halo">PatrickEleeve/halo</a>
     </div>
   </header>
@@ -159,7 +159,7 @@
   <h2>4. How to Reproduce</h2>
   <pre><code># Evaluate fine-tuned model on 20 disjoint unseen-seed episodes (1x H100, ~4 min, public Halo vLLM image)
 python3 projects/swarm-selforg/scripts/run_submission_eval.py \
-  --model PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3 \
+  --model Patrick34811/swarm-selforg-qwen3-4b-grpo-r3 \
   --suite standard --seed-offset 0
 
 # Compare against base Qwen/Qwen3-4B-Instruct-2507 on the exact same seeds
@@ -174,7 +174,7 @@ python3 projects/swarm-selforg/scripts/run_submission_eval.py \
     </thead>
     <tbody>
       <tr><td><strong>Modal</strong></td><td>All H100 GPU post-training (Halo 1.3.0 SFT r2, Offline GRPO r2-fix, Self-Play GRPO r3), self-play rollout generation, N=1,024 scaling eval, 50-episode 900k rigor eval, and GSM8K/HumanEval retention eval (~$24 total metered H100 compute).</td></tr>
-      <tr><td><strong>HuggingFace</strong></td><td>Hosted the merged checkpoint (<code>PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3</code>), full training datasets (<code>PatrickPan2798/swarm-selforg-halo-datasets</code>), and this public Writeup Space.</td></tr>
+      <tr><td><strong>HuggingFace</strong></td><td>Hosted the merged checkpoint (<code>Patrick34811/swarm-selforg-qwen3-4b-grpo-r3</code>), full training datasets (<code>Patrick34811/swarm-selforg-halo-datasets</code>), and this public Writeup Space.</td></tr>
       <tr><td><strong>OpenAI API</strong></td><td>Frontier reference baseline evaluation (<code>gpt-6-luna</code> on <code>N=8</code> offline + closed-loop splits, ~$9.46).</td></tr>
       <tr><td><strong>ICRN GPU Node</strong></td><td>End-to-end live verification of the dual-plane real-task Python coding swarm demo (16 GB GPU, 20s runtime).</td></tr>
     </tbody>

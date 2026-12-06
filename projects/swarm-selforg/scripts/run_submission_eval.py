@@ -5,12 +5,12 @@ Runs with ZERO extra dependencies on the public Halo vLLM image
 
 Usage (single model — for judge rerun on base and fine-tuned checkpoints):
     python3 projects/swarm-selforg/scripts/run_submission_eval.py \
-        --model PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3 \
+        --model Patrick34811/swarm-selforg-qwen3-4b-grpo-r3 \
         --seed-offset 0
 
 Usage (base + fine-tuned comparison in one command):
     python3 projects/swarm-selforg/scripts/run_submission_eval.py \
-        --model PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3 \
+        --model Patrick34811/swarm-selforg-qwen3-4b-grpo-r3 \
         --compare-base \
         --seed-offset 0
 """
@@ -207,7 +207,7 @@ def evaluate_model(
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Halo Post-Training submission eval (base vs fine-tuned)")
-    ap.add_argument("--model", default="PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3")
+    ap.add_argument("--model", default="Patrick34811/swarm-selforg-qwen3-4b-grpo-r3")
     ap.add_argument("--base-model", default="Qwen/Qwen3-4B-Instruct-2507")
     ap.add_argument("--compare-base", action="store_true", help="Also evaluate --base-model on identical seeds")
     ap.add_argument("--suite", choices=["standard", "full"], default="standard")

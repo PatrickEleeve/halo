@@ -13,9 +13,9 @@ from pathlib import Path
 
 import modal
 
-MODEL_REPO = "PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3"
-DATASET_REPO = "PatrickPan2798/swarm-selforg-halo-datasets"
-SPACE_REPO = "PatrickPan2798/swarm-selforg-halo"
+MODEL_REPO = "Patrick34811/swarm-selforg-qwen3-4b-grpo-r3"
+DATASET_REPO = "Patrick34811/swarm-selforg-halo-datasets"
+SPACE_REPO = "Patrick34811/swarm-selforg-halo"
 WRITEUP_URL = f"https://huggingface.co/spaces/{SPACE_REPO}"
 CODE_URL = "https://github.com/PatrickEleeve/halo"
 

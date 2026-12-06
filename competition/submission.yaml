@@ -9,7 +9,7 @@ base_commit: "70cd62be9e925056afac9b8fa005bb72573079f8"
 
 # 2. How we run it
 run:
-  command: "python3 projects/swarm-selforg/scripts/run_submission_eval.py --model PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3 --suite standard --seed-offset 0"
+  command: "python3 projects/swarm-selforg/scripts/run_submission_eval.py --model Patrick34811/swarm-selforg-qwen3-4b-grpo-r3 --suite standard --seed-offset 0"
   config: "projects/swarm-selforg/configs/halo/offline-grpo-qwen3-4b-instruct-2507.yaml"
   gpus: 1
   hardware: "H100"
@@ -23,7 +23,7 @@ result:
   value: 59.8
   repeats: 20
   seed: 900000
-  conditions: "1x H100 (Modal, public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0), Qwen/Qwen3-4B-Instruct-2507 vs PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3, bfloat16, max_model_len=4096, temperature=0.0, max_tokens=24, stop=['\\n'], 20 disjoint unseen-seed episodes (10 x train_fam N=64 seeds 900000..900009, 10 x train_fam N=256 seeds 901000..901009), p_crash=0.05, max_ticks=60"
+  conditions: "1x H100 (Modal, public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0), Qwen/Qwen3-4B-Instruct-2507 vs Patrick34811/swarm-selforg-qwen3-4b-grpo-r3, bfloat16, max_model_len=4096, temperature=0.0, max_tokens=24, stop=['\\n'], 20 disjoint unseen-seed episodes (10 x train_fam N=64 seeds 900000..900009, 10 x train_fam N=256 seeds 901000..901009), p_crash=0.05, max_ticks=60"
   points:
     - {label: "train_fam N=64 (10 unseen eps, 900000..900009)", baseline: 5.62, value: 73.3}
     - {label: "train_fam N=256 (10 unseen eps, 901000..901009, 4x unseen scale)", baseline: 3.88, value: 46.3}
@@ -40,21 +40,21 @@ optimization:
 
 # 5. Post-training tracks (ft-* only)
 finetune:
-  checkpoint: "https://huggingface.co/PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3"
+  checkpoint: "https://huggingface.co/Patrick34811/swarm-selforg-qwen3-4b-grpo-r3"
   recipe: "projects/swarm-selforg/configs/halo/offline-grpo-qwen3-4b-instruct-2507.yaml"
   command: "MODAL_PROFILE=halo modal run projects/swarm-selforg/scripts/modal_offline_grpo.py"
-  dataset: "https://huggingface.co/datasets/PatrickPan2798/swarm-selforg-halo-datasets"
+  dataset: "https://huggingface.co/datasets/Patrick34811/swarm-selforg-halo-datasets"
   dataset_code: "projects/swarm-selforg/scripts/modal_selfplay_collect_sample.py"
   generated_with:
     - "modal: swarm-selforg deterministic simulator + Qwen/Qwen3-4B-Instruct-2507 SFT/GRPO self-play rollouts"
   eval_command: "python3 projects/swarm-selforg/scripts/run_submission_eval.py --model <MODEL_ID> --suite standard --seed-offset 0"
-  eval_data: "https://huggingface.co/datasets/PatrickPan2798/swarm-selforg-halo-datasets"
+  eval_data: "https://huggingface.co/datasets/Patrick34811/swarm-selforg-halo-datasets"
   post: ""
 
 # 6. Best-use tracks
 partner:
   used: "Modal: all H100 GPU post-training (SFT r2, Offline GRPO r2-fix, Self-Play GRPO r3 on Halo 1.3.0), self-play candidate rollout collection, N=1024 closed-loop scaling evaluation, 50-episode 900k statistical confirmation evaluation, and GSM8K/HumanEval general retention evaluation (~$24 total metered H100 compute)."
-  url: "https://huggingface.co/spaces/PatrickPan2798/swarm-selforg-halo"
+  url: "https://huggingface.co/spaces/Patrick34811/swarm-selforg-halo"
   video: ""
 
 # 7. Which submission is judged, and the rest
@@ -64,7 +64,7 @@ trajectories:
 builds_on:
   - "https://github.com/whitecircle/halo"
   - "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
-writeup: "https://huggingface.co/spaces/PatrickPan2798/swarm-selforg-halo"
+writeup: "https://huggingface.co/spaces/Patrick34811/swarm-selforg-halo"
 artifacts:
   - "projects/swarm-selforg/docs/FINAL_REPORT_DRAFT.md"
   - "projects/swarm-selforg/docs/rigor-eval-900k.md"
