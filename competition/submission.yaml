@@ -10,7 +10,7 @@ base_commit: "70cd62be9e925056afac9b8fa005bb72573079f8"
 # 2. How we run it
 run:
   command: "python3 projects/swarm-selforg/scripts/run_submission_eval.py --model PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3 --suite standard --seed-offset 0"
-  config: "projects/swarm-selforg/configs/halo/grpo-qwen3-4b-instruct-2507.yaml"
+  config: "projects/swarm-selforg/configs/halo/offline-grpo-qwen3-4b-instruct-2507.yaml"
   gpus: 1
   hardware: "H100"
   minutes: 4
@@ -41,10 +41,10 @@ optimization:
 # 5. Post-training tracks (ft-* only)
 finetune:
   checkpoint: "https://huggingface.co/PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3"
-  recipe: "projects/swarm-selforg/configs/halo/grpo-qwen3-4b-instruct-2507.yaml"
-  command: "MODAL_PROFILE=halo modal run projects/swarm-selforg/scripts/modal_grpo_selfplay_train.py"
+  recipe: "projects/swarm-selforg/configs/halo/offline-grpo-qwen3-4b-instruct-2507.yaml"
+  command: "MODAL_PROFILE=halo modal run projects/swarm-selforg/scripts/modal_offline_grpo.py"
   dataset: "https://huggingface.co/datasets/PatrickPan2798/swarm-selforg-halo-datasets"
-  dataset_code: "projects/swarm-selforg/scripts/modal_grpo_selfplay_collect.py"
+  dataset_code: "projects/swarm-selforg/scripts/modal_selfplay_collect_sample.py"
   generated_with:
     - "modal: swarm-selforg deterministic simulator + Qwen/Qwen3-4B-Instruct-2507 SFT/GRPO self-play rollouts"
   eval_command: "python3 projects/swarm-selforg/scripts/run_submission_eval.py --model <MODEL_ID> --suite standard --seed-offset 0"

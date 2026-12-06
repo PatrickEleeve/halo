@@ -30,7 +30,7 @@ Headline metric: **59.80%** vs **4.75%** base `Qwen/Qwen3-4B-Instruct-2507` (**+
 python3 projects/swarm-selforg/scripts/run_submission_eval.py --model PatrickPan2798/swarm-selforg-qwen3-4b-grpo-r3 --suite standard --seed-offset 0
 ```
 
-Runs on 1× H100 (or any 16+ GB GPU with vLLM) on the unmodified public Halo vLLM image (`public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`) with zero extra pip installs (~4 minutes for the fine-tuned model; ~14 minutes for the base model via `--model Qwen/Qwen3-4B-Instruct-2507`). Full end-to-end training recipes on Modal H100 are in `projects/swarm-selforg/scripts/modal_grpo_selfplay_collect.py` and `modal_grpo_selfplay_train.py`.
+Runs on 1× H100 (or any 16+ GB GPU with vLLM) on the unmodified public Halo vLLM image (`public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`) with zero extra pip installs (~4 minutes for the fine-tuned model; ~14 minutes for the base model via `--model Qwen/Qwen3-4B-Instruct-2507`). Full end-to-end training recipes on Modal H100 are in `projects/swarm-selforg/scripts/modal_selfplay_collect_sample.py` and `modal_offline_grpo.py` (using `projects/swarm-selforg/configs/halo/offline-grpo-qwen3-4b-instruct-2507.yaml`).
 
 ## What it builds on
 
