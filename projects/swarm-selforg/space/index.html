@@ -6,94 +6,904 @@
   <title>Zero-Broadcast Multi-Agent Self-Organization on Halo 1.3.0</title>
   <style>
     :root {
-      --bg: #0b1020; --card: #131b31; --text: #e6ecff; --muted: #9aa8cc;
-      --accent: #60a5fa; --green: #34d399; --amber: #fbbf24; --border: #243154;
+      --bg: #070b14;
+      --bg-elev: #0d1424;
+      --card: #111a2e;
+      --card-2: #16213a;
+      --text: #e8eefc;
+      --text-soft: #c7d2ec;
+      --muted: #8b9bc0;
+      --border: #223052;
+      --border-hi: #354a7a;
+      --accent: #60a5fa;
+      --accent-dim: rgba(96, 165, 250, 0.14);
+      --green: #34d399;
+      --green-dim: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.14);
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --red: #f87171;
+      --red-dim: rgba(248, 113, 113, 0.14);
+      --purple: #a78bfa;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.65;
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(1100px 520px at 15% -10%, rgba(96, 165, 250, 0.10), transparent 60%),
+        radial-gradient(900px 480px at 88% -5%, rgba(52, 211, 153, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 40px 20px 80px; }
-    header { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 84px;
+    }
+
+    /* Top Nav */
+    .topnav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; }
     .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      background: rgba(96,165,250,0.15); color: var(--accent); border: 1px solid rgba(96,165,250,0.35);
-      margin-right: 8px;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(96, 165, 250, 0.30);
     }
-    h1 { font-size: 32px; line-height: 1.25; margin: 14px 0 10px; }
-    h2 { font-size: 22px; margin-top: 40px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    h3 { font-size: 17px; margin-top: 24px; color: var(--accent); }
-    p, li { color: #d6def5; }
+    .badge.green {
+      background: var(--green-dim);
+      color: var(--green);
+      border-color: rgba(52, 211, 153, 0.30);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Hero */
+    header.hero { margin-bottom: 28px; }
+    h1 {
+      font-size: clamp(25px, 3.4vw, 35px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      font-weight: 750;
+    }
+    .subtitle {
+      font-size: 15.5px;
+      color: var(--text-soft);
+      max-width: 860px;
+      margin: 0 0 14px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .meta strong { color: var(--text-soft); font-weight: 600; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .meta { color: var(--muted); font-size: 14px; margin-top: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 24px 0; }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .kpi .val { font-size: 28px; font-weight: 700; color: var(--green); }
-    .kpi .lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
-    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
-    th { background: #182341; color: #fff; }
-    tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
-    .hi { color: var(--green); font-weight: 700; }
-    pre {
-      background: #070b16; border: 1px solid var(--border); border-radius: 8px;
-      padding: 14px; overflow-x: auto; font-size: 13px; color: #cbd5f5;
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 22px 0 32px;
     }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+    .kpi {
+      background: linear-gradient(180deg, rgba(22, 33, 58, 0.9), rgba(17, 26, 46, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      transition: border-color 0.15s;
+    }
+    .kpi:hover { border-color: var(--border-hi); }
+    .kpi .val {
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--green);
+      line-height: 1.2;
+    }
+    .kpi .lbl {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    /* Section Headers */
+    h2 {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin: 44px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h2 .sec-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    h3 {
+      font-size: 16.5px;
+      margin: 24px 0 10px;
+      color: var(--accent);
+      font-weight: 650;
+    }
+    p, li { color: var(--text-soft); font-size: 14.5px; }
+    ul, ol { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: rgba(96, 165, 250, 0.09);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #dbeafe;
+    }
+
+    /* Interactive Panel Shell */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin: 18px 0 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding: 12px 16px;
+      background: var(--card-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--text);
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .status-pill.live {
+      color: var(--green);
+      background: var(--green-dim);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .status-pill.fallback {
+      color: var(--amber);
+      background: var(--amber-dim);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    /* Pill Selector & Controls */
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-elev);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .pill-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .pill-btn.active {
+      background: var(--accent);
+      color: #071022;
+      border-color: var(--accent);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+    .ctrl-btn:hover { border-color: var(--accent); color: #fff; }
+    .ctrl-btn.primary {
+      background: var(--green);
+      color: #051610;
+      border-color: var(--green);
+    }
+    .ctrl-btn.primary:hover { filter: brightness(1.08); }
+
+    /* Replay Layout */
+    .replay-body {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      min-height: 470px;
+    }
+    @media (max-width: 860px) {
+      .replay-body { grid-template-columns: 1fr; }
+    }
+    .canvas-stage {
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, #0f1930 0%, #070b14 78%);
+      min-height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #swarmCanvas {
+      width: 100%;
+      height: 100%;
+      min-height: 440px;
+      display: block;
+      cursor: crosshair;
+    }
+    .canvas-overlay-legend {
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: rgba(7, 11, 20, 0.80);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .line-swatch { width: 14px; height: 2px; display: inline-block; border-radius: 2px; }
+
+    .node-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(7, 11, 20, 0.94);
+      border: 1px solid var(--border-hi);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-family: var(--mono);
+      color: var(--text);
+      display: none;
+      z-index: 10;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .fallback-banner {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      background: rgba(251, 191, 36, 0.11);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      font-size: 12px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 5;
+    }
+    .fallback-banner.show { display: flex; }
+
+    /* Live HUD Sidebar */
+    .hud-side {
+      background: var(--bg-elev);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (max-width: 860px) {
+      .hud-side { border-left: none; border-top: 1px solid var(--border); }
+    }
+    .hud-head {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .hud-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+    }
+    .hud-card.wide { grid-column: 1 / -1; }
+    .hud-k { font-size: 11px; color: var(--muted); }
+    .hud-v {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .hud-v.green { color: var(--green); }
+    .hud-v.amber { color: var(--amber); }
+    .hud-v.cyan { color: var(--cyan); }
+    .hud-v.red { color: var(--red); }
+    .hud-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+    .prog-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.12s linear;
+    }
+    .hud-meta {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: var(--mono);
+      line-height: 1.5;
+    }
+
+    /* Playback Footer */
+    .replay-footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      background: var(--card-2);
+      border-top: 1px solid var(--border);
+    }
+    .scrubber-wrap {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="range"].scrubber {
+      flex: 1;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .tick-readout {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--text-soft);
+      min-width: 78px;
+      text-align: right;
+    }
+
+    /* Scaling Curve Explorer */
+    .chart-wrap {
+      padding: 16px 18px 14px;
+      position: relative;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .legend-toggle {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-elev);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .legend-toggle:hover { border-color: var(--border-hi); }
+    .legend-toggle.off { opacity: 0.38; text-decoration: line-through; }
+    .legend-swatch { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+
+    #scalingSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(7, 11, 20, 0.96);
+      border: 1px solid var(--border-hi);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: var(--text);
+      display: none;
+      z-index: 15;
+      min-width: 210px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+    .chart-tooltip .tt-head {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-tooltip .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      margin: 2px 0;
+    }
+    .chart-note {
+      padding: 10px 16px;
+      background: rgba(251, 191, 36, 0.07);
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: #fde68a;
+    }
+
+    /* Code Inspector */
+    .code-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .code-tab {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-soft);
+      font-family: var(--mono);
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .code-tab:hover { border-color: var(--border-hi); color: #fff; }
+    .code-tab.active {
+      border-color: var(--accent);
+      background: rgba(96, 165, 250, 0.13);
+      color: #fff;
+    }
+    .pf-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+    .pf-badge.pass { background: var(--green-dim); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .pf-badge.fail { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.35); }
+
+    .code-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 16px;
+      background: #0a101f;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .code-view {
+      margin: 0;
+      padding: 16px;
+      background: #060912;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: #dbeafe;
+      max-height: 360px;
+    }
+    .tok-kw { color: #93c5fd; font-weight: 600; }
+    .tok-fn { color: #34d399; }
+    .tok-str { color: #fcd34d; }
+    .tok-num { color: #c4b5fd; }
+    .tok-com { color: #64748b; font-style: italic; }
+
+    /* Tables & Callouts */
+    .table-wrap { overflow-x: auto; margin: 14px 0 18px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: var(--card);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 11px;
+      text-align: left;
+    }
+    th {
+      background: var(--card-2);
+      color: #fff;
+      font-weight: 650;
+      font-size: 12.5px;
+    }
+    tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
+    .hi { color: var(--green); font-weight: 700; }
+    .num { font-family: var(--mono); }
+
+    pre.cmd {
+      position: relative;
+      background: #060912;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.8px;
+      color: #cbd5f5;
+      line-height: 1.55;
+    }
+    pre.cmd code { background: none; padding: 0; color: inherit; }
+
     .callout {
-      background: rgba(52,211,153,0.08); border-left: 3px solid var(--green);
-      padding: 12px 16px; border-radius: 6px; margin: 16px 0;
+      background: var(--green-dim);
+      border-left: 3px solid var(--green);
+      padding: 12px 15px;
+      border-radius: 7px;
+      margin: 14px 0;
+      font-size: 13.8px;
     }
     .warn {
-      background: rgba(251,191,36,0.08); border-left: 3px solid var(--amber);
-      padding: 12px 16px; border-radius: 6px; margin: 16px 0;
+      background: var(--amber-dim);
+      border-left: 3px solid var(--amber);
+      padding: 12px 15px;
+      border-radius: 7px;
+      margin: 14px 0;
+      font-size: 13.8px;
+      color: #fef3c7;
+    }
+    footer.foot {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
     }
   </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div>
+  <nav class="topnav">
+    <div class="badges">
       <span class="badge">WhiteCircle Halo Competition</span>
       <span class="badge">Track: ft-hf</span>
       <span class="badge">Partner Track: Modal</span>
-      <span class="badge">Halo v1.3.0</span>
+      <span class="badge green">Halo v1.3.0</span>
     </div>
-    <h1>Zero-Broadcast Decentralized Multi-Agent Self-Organization via Iterative Self-Play GRPO</h1>
+    <div class="nav-links">
+      <a href="#replay">Live Replay</a>
+      <a href="#scaling">Scaling Curves</a>
+      <a href="#codebench">Code Inspector</a>
+      <a href="#results">Tables</a>
+      <a href="#reproduce">Reproduce</a>
+      <a href="#platforms">Platforms</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>Zero-Broadcast Decentralized Multi-Agent Self-Organization via Online Env-GRPO on Halo 1.3.0</h1>
+    <p class="subtitle">
+      One 4B-parameter checkpoint (<code>Qwen/Qwen3-4B-Instruct-2507</code> post-trained through a 4-stage Halo 1.3.0 pipeline culminating in <strong>Online Multi-Turn Env-GRPO <code>r4_online</code></strong>) coordinating up to
+      <strong>1,024 concurrent agents</strong> over strictly local observations with zero broadcast, atomic capability delegation,
+      and live dual-plane Python synthesis.
+    </p>
     <div class="meta">
-      <strong>Team lead:</strong> @PatrickEleeve &nbsp;|&nbsp;
-      <strong>Base Model:</strong> <code>Qwen/Qwen3-4B-Instruct-2507</code> &nbsp;|&nbsp;
-      <strong>Model:</strong> <a href="https://huggingface.co/Patrick34811/swarm-selforg-qwen3-4b-grpo-r3">Patrick34811/swarm-selforg-qwen3-4b-grpo-r3</a> &nbsp;|&nbsp;
-      <strong>Datasets:</strong> <a href="https://huggingface.co/datasets/Patrick34811/swarm-selforg-halo-datasets">swarm-selforg-halo-datasets</a> &nbsp;|&nbsp;
-      <strong>Code:</strong> <a href="https://github.com/PatrickEleeve/halo">PatrickEleeve/halo</a>
+      <span><strong>Team lead:</strong> @PatrickEleeve</span>
+      <span><strong>Base Model:</strong> <code>Qwen/Qwen3-4B-Instruct-2507</code></span>
+      <span><strong>Champion Model:</strong> <a href="https://huggingface.co/Patrick34811/swarm-selforg-qwen3-4b-grpo-r4-online" target="_blank" rel="noopener">Patrick34811/swarm-selforg-qwen3-4b-grpo-r4-online</a></span>
+      <span><strong>Stage-3 Model:</strong> <a href="https://huggingface.co/Patrick34811/swarm-selforg-qwen3-4b-grpo-r3" target="_blank" rel="noopener">grpo-r3</a></span>
+      <span><strong>Datasets:</strong> <a href="https://huggingface.co/datasets/Patrick34811/swarm-selforg-halo-datasets" target="_blank" rel="noopener">swarm-selforg-halo-datasets</a></span>
+      <span><strong>Code:</strong> <a href="https://github.com/PatrickEleeve/halo" target="_blank" rel="noopener">PatrickEleeve/halo</a></span>
     </div>
   </header>
 
-  <div class="grid">
+  <div class="kpi-grid">
     <div class="kpi">
-      <div class="val">59.8% vs 4.8%</div>
-      <div class="lbl">12.6&times; unseen-seed N=64/256 DAG completion over base Qwen3-4B</div>
+      <div class="val">61.87% vs 4.75%</div>
+      <div class="lbl">13.0&times; unseen-seed N=64/256 DAG completion for <code>r4_online</code> over Base Qwen3-4B (<code>900000+</code>)</div>
     </div>
     <div class="kpi">
-      <div class="val">37.3% @ N=1,024</div>
-      <div class="lbl">16&times; zero-shot scale-up (11.4&times; budgeted central-greedy, 0.0016% parse err)</div>
+      <div class="val">40.48% @ N=1,024</div>
+      <div class="lbl">16&times; zero-shot scale-up (+3.18 pp over r3, 12.3&times; budgeted central-greedy, 54.4% grant eff)</div>
     </div>
     <div class="kpi">
-      <div class="val">10/10 (p=0.0020)</div>
-      <div class="lbl">Paired unseen-seed wins at N=256 vs backoff, greedy &amp; central-greedy</div>
+      <div class="val">52.85% @ N=256</div>
+      <div class="lbl">+6.55 pp over r3; 10/10 (<code>p=0.0020</code>) vs backoff, greedy &amp; central-greedy; 72.3% grant eff</div>
     </div>
     <div class="kpi">
-      <div class="val">95.0% GSM8K</div>
-      <div class="lbl">+2.0 pp over base (93.0%); HumanEval 84.1% (-2.4 pp); 0.0% format leak</div>
+      <div class="val">94.0% / 85.4%</div>
+      <div class="lbl">GSM8K (+1.0 pp vs Base) &amp; HumanEval (+1.27 pp recovery vs r3); 0.0% <code>Action:</code> leak</div>
     </div>
   </div>
 
-  <h2>1. What We Did and Why</h2>
+  <!-- ====================================================================== -->
+  <!-- 1. INTERACTIVE MULTI-AGENT SELF-ORGANIZATION REPLAY                    -->
+  <!-- ====================================================================== -->
+  <h2 id="replay">
+    <span>Interactive Multi-Agent Self-Organization Replay</span>
+    <span class="sec-tag">Zero-GPU HTML5 Canvas &middot; 60 FPS &middot; N = 8..1,024</span>
+  </h2>
+
+  <div class="panel">
+    <div class="panel-bar">
+      <div class="panel-title">
+        <span>Swarm Topology &amp; Capability Flow</span>
+        <span id="traceStatusPill" class="status-pill">Loading trace&hellip;</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:12px; color:var(--muted); font-weight:600;">Scale N:</span>
+        <div class="pill-group" id="scalePills" role="tablist" aria-label="Swarm scale selector">
+          <button class="pill-btn" data-n="8">8</button>
+          <button class="pill-btn" data-n="16">16</button>
+          <button class="pill-btn" data-n="32">32</button>
+          <button class="pill-btn active" data-n="64">64</button>
+          <button class="pill-btn" data-n="256">256</button>
+          <button class="pill-btn" data-n="512">512</button>
+          <button class="pill-btn" data-n="1024">1024</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="replay-body">
+      <div class="canvas-stage" id="canvasStage">
+        <div class="fallback-banner" id="fallbackBanner">
+          <span id="fallbackMsg">Trace JSON not found at <code>./traces/trace_N64.json</code> &mdash; showing deterministic offline UI preview.</span>
+          <button class="ctrl-btn" id="retryTraceBtn" style="padding:3px 9px; font-size:11.5px;">Retry Fetch</button>
+        </div>
+        <canvas id="swarmCanvas" aria-label="Multi-agent self-organization replay canvas"></canvas>
+        <div class="node-tooltip" id="nodeTooltip"></div>
+        <div class="canvas-overlay-legend">
+          <span class="leg-item"><span class="dot" style="background:var(--green)"></span>Active</span>
+          <span class="leg-item"><span class="dot" style="background:var(--red)"></span>Crashed</span>
+          <span class="leg-item"><span class="dot" style="background:var(--cyan)"></span>Reclaiming</span>
+          <span class="leg-item"><span class="dot" style="background:#64748b"></span>Idle</span>
+          <span class="leg-item"><span class="line-swatch" style="background:rgba(96,165,250,0.75)"></span>Peer Mesh</span>
+          <span class="leg-item"><span class="line-swatch" style="background:var(--amber)"></span>Grant Arc</span>
+        </div>
+      </div>
+
+      <aside class="hud-side" aria-label="Live simulation telemetry">
+        <div class="hud-head">
+          <span>Live Episode HUD</span>
+          <span id="hudScaleTag" style="color:var(--accent); font-family:var(--mono);">N=64</span>
+        </div>
+        <div class="hud-grid">
+          <div class="hud-card wide">
+            <div class="hud-k">DAG Task Completion</div>
+            <div style="display:flex; align-items:baseline; justify-content:space-between;">
+              <div class="hud-v green" id="hudDagPct">0.0%</div>
+              <div class="hud-sub" id="hudDagFrac">0 / 0 tasks</div>
+            </div>
+            <div class="prog-track"><div class="prog-fill" id="hudDagBar"></div></div>
+          </div>
+          <div class="hud-card">
+            <div class="hud-k">Tick</div>
+            <div class="hud-v" id="hudTick">0 / 59</div>
+          </div>
+          <div class="hud-card">
+            <div class="hud-k">Unit Tests Pass</div>
+            <div class="hud-v green" id="hudTests">0</div>
+          </div>
+          <div class="hud-card">
+            <div class="hud-k">Peer Edges</div>
+            <div class="hud-v" id="hudEdges" style="color:var(--accent);">0</div>
+          </div>
+          <div class="hud-card">
+            <div class="hud-k">Grants</div>
+            <div class="hud-v amber" id="hudGrants">0</div>
+          </div>
+          <div class="hud-card">
+            <div class="hud-k">Reclaims</div>
+            <div class="hud-v cyan" id="hudReclaims">0</div>
+          </div>
+          <div class="hud-card">
+            <div class="hud-k">Crashes</div>
+            <div class="hud-v red" id="hudCrashes">0</div>
+          </div>
+        </div>
+        <div class="hud-meta" id="hudMeta">
+          Model: grpo/r3_selfplay/merged<br />
+          Parse err: 0.00% &middot; Guard viol: 0.00%<br />
+          Services: &mdash;
+        </div>
+      </aside>
+    </div>
+
+    <div class="replay-footer">
+      <button class="ctrl-btn primary" id="playPauseBtn" title="Space to toggle">&#9646;&#9646; Pause</button>
+      <button class="ctrl-btn" id="resetBtn" title="Reset to tick 0">&#8634; Reset</button>
+      <div class="pill-group" id="speedPills" aria-label="Playback speed">
+        <button class="pill-btn active" data-speed="1">1&times;</button>
+        <button class="pill-btn" data-speed="2">2&times;</button>
+        <button class="pill-btn" data-speed="4">4&times;</button>
+      </div>
+      <div class="scrubber-wrap">
+        <input type="range" class="scrubber" id="tickScrubber" min="0" max="59" value="0" aria-label="Episode tick scrubber" />
+        <span class="tick-readout" id="scrubberLabel">Tick 00/59</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- 2. INTERACTIVE SCALING CURVE EXPLORER                                  -->
+  <!-- ====================================================================== -->
+  <h2 id="scaling">
+    <span>Interactive Scaling Curve Explorer (N = 8 &rarr; 1,024)</span>
+    <span class="sec-tag">Click legend items to toggle &middot; Hover for exact values</span>
+  </h2>
+
+  <div class="panel">
+    <div class="panel-bar">
+      <div class="panel-title">
+        <span>Closed-Loop DAG Completion &amp; Dual-Plane Scaling</span>
+      </div>
+      <div class="pill-group" id="chartModePills" role="tablist" aria-label="Benchmark chart view">
+        <button class="pill-btn active" data-mode="core">Core Coordination</button>
+        <button class="pill-btn" data-mode="codebench">SwarmCodeBench</button>
+        <button class="pill-btn" data-mode="r4">Online Env-GRPO r4</button>
+      </div>
+    </div>
+    <div class="chart-wrap" id="chartWrap">
+      <div class="chart-legend" id="chartLegend"></div>
+      <svg id="scalingSvg" viewBox="0 0 920 380" role="img" aria-label="Multi-agent scaling curve chart"></svg>
+      <div class="chart-tooltip" id="chartTooltip"></div>
+    </div>
+    <div class="chart-note" id="chartNote">
+      <strong>Central-Scheduler Upper-Bound Note:</strong> <code>central-greedy</code> models a realistic bounded dispatcher (12 assignments/tick, 48-task view), which collapses to <code>3.3%</code> at <code>N=1,024</code>. An idealized <code>central-unbounded</code> oracle (<code>budget=view=N</code>) achieves <strong>88.2%</strong> at <code>N=1,024</code> (toggleable in the legend above) and serves as the centralized upper bound.
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- 3. SWARMCODEBENCH LIVE GENERATED CODE & UNIT-TEST INSPECTOR            -->
+  <!-- ====================================================================== -->
+  <h2 id="codebench">
+    <span>SwarmCodeBench Live Generated Code &amp; Unit-Test Inspector</span>
+    <span class="sec-tag" id="codeBenchScaleTag">Loaded from trace_N64.json</span>
+  </h2>
+
+  <div class="panel">
+    <div class="panel-bar">
+      <div class="panel-title">
+        <span>Execution-Plane Python Modules Synthesized by the Same 4B Checkpoint</span>
+        <span class="status-pill live" id="codeSummaryPill">0 / 0 PASS</span>
+      </div>
+      <button class="ctrl-btn" id="copyCodeBtn">Copy Python</button>
+    </div>
+    <div class="code-tabs" id="codeTabs" role="tablist" aria-label="Generated Python modules"></div>
+    <div class="code-meta-bar" id="codeMetaBar">
+      <span>Agent: &mdash; &middot; Task: &mdash;</span>
+      <span>Unit test: &mdash;</span>
+    </div>
+    <pre class="code-view"><code id="codeDisplay"># Select a module tab above to inspect generated Python code.</code></pre>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- 4. NARRATIVE & COMPETITION SECTIONS                                    -->
+  <!-- ====================================================================== -->
+  <h2><span>1. What We Did and Why</span></h2>
   <p>
     Most multi-agent LLM frameworks rely on a central orchestrator or all-to-all broadcast. That works at 4&ndash;8 agents,
-    but collapses once swarm size grows to hundreds or thousands of agents under realistic throughput budgets and node failures.
+    but saturates once swarm size grows to hundreds or thousands of agents under realistic throughput budgets and node failures.
   </p>
   <p>
     We post-trained <code>Qwen/Qwen3-4B-Instruct-2507</code> with <strong>Halo v1.3.0</strong> so that <em>N</em> independent
@@ -105,61 +915,124 @@
     with 0.0% format contamination.
   </p>
 
-  <h2>2. Method (Halo 1.3.0 Post-Training Pipeline)</h2>
+  <h2><span>2. Method (4-Stage Halo 1.3.0 Post-Training Ladder)</span></h2>
   <ol>
-    <li><strong>Stage 1 &mdash; SFT Warm-Start (<code>r2/final</code>):</strong> LoRA SFT on deterministic heuristic trajectories (<code>N=8/16/32</code>, seeds <code>&le;499999</code>) to learn valid grammar and local graph mechanics.</li>
-    <li><strong>Stage 2 &mdash; Stabilized Offline GRPO (<code>r2-fix</code>):</strong> Initial GRPO with <code>kl_beta=0.02</code> and <code>drop_invalid=True</code> improved mode reward (+34.2%) but regressed <code>T=1.0</code> invalid actions (0.13% &rarr; 3.00%) and hallucinated task/agent IDs. Raising <code>kl_beta=0.08</code>, lowering <code>lr=5e-6</code>, and enabling <code>--keep-invalid</code> (<code>-0.08</code> format penalty) eliminated hallucinations (0/0) and beat SFT on 6/6 closed-loop splits.</li>
-    <li><strong>Stage 3 &mdash; Iterative Self-Play On-Policy GRPO (<code>r3_selfplay</code>):</strong> Rolled out <code>r2-fix</code> across <code>N=8/16/32/64</code> (3,536 states, seeds <code>850000+</code>), scored 8 candidate actions per state with potential-based reward shaping (<code>v2_local</code>, verified 0/27 PBRS cycle violations), passed a 4-point reward-hacking audit (2,814 groups, 0 disconnect-alt exploits, 75.9% grant-alt real downstream use), and trained 160 steps with Halo 1.3.0 <code>offline.py</code> (<code>bs=32&times;4</code>, <code>kl_beta=0.08</code>) on 1&times;H100 (~$2.31).</li>
+    <li><strong>Stage 1 &mdash; SFT Warm-Start (<code>r2/final</code>):</strong> LoRA SFT (<code>r=64, alpha=128</code>, all-linear) on 7,925 deterministic heuristic trajectories (<code>N=8/16/32</code>, seeds <code>&le;499999</code>) to establish exact grammar and local graph mechanics (N=8 completion <code>16.3% &rarr; 80.4%</code>, parse errors <code>2.56% &rarr; 0.00%</code>).</li>
+    <li><strong>Stage 2 &mdash; Stabilized Offline GRPO (<code>r2-fix</code>):</strong> Initial GRPO with <code>kl_beta=0.02</code> and <code>drop_invalid=True</code> raised mode reward (+34.2%) but regressed <code>T=1.0</code> invalid actions (0.13% &rarr; 3.00%) and hallucinated task/agent IDs. Raising <code>kl_beta=0.08</code>, lowering <code>lr=5e-6</code>, enabling <code>--keep-invalid</code> (<code>-0.08</code> format penalty), and fixing an un-gated <code>cap_cov</code> reward exploit with use-gated PBRS (0/27 cycle violations) eliminated hallucinations (0/0) and beat SFT on 6/6 closed-loop splits.</li>
+    <li><strong>Stage 3 &mdash; Iterative Self-Play On-Policy GRPO (<code>r3_selfplay</code>):</strong> Rolled out <code>r2-fix</code> as all <em>N</em> agents across <code>N=8/16/32/64</code> (3,536 on-policy states, seeds <code>850000+</code>), scored 8 candidate actions per state with local causal subgraph shaping (<code>v2_local</code>), passed a 4-point reward-hacking audit (2,814 groups, 0 disconnect-alt exploits, 75.9% real downstream grant use), and trained 160 steps with Halo 1.3.0 <code>offline.py</code> (<code>bs=32&times;4</code>, <code>kl_beta=0.08</code>) on 1&times;H100 (~$2.31).</li>
+    <li><strong>Stage 4 &mdash; True Online Multi-Turn Env-GRPO (<code>r4_online</code>, Champion):</strong> Trained directly inside Halo 1.3.0 <code>environmental.py</code> (<code>DistributedAsyncEnvironmentalGRPOTrainer</code>) colocating <code>hopper-1.3.0</code> (GPU 0) and Halo-patched <code>vllm==0.32.0</code> (GPU 1) on Modal <code>H100:2</code> with verified <code>0.000 nats</code> NVLink NCCL weight-sync parity, <code>flash_attention_2</code>, <code>use_chunked_grpo_logprobs: true</code>, and <code>train_on_sampled_tokens: false</code> (30&times; faster 60-turn trajectory packing). Full-episode multi-turn credit assignment (<code>beta=0.05</code>, <code>lr=3e-6</code>, <code>0%</code> degenerate groups, KL <code>0.00056</code>) lifted zero-shot <code>N=256</code> to <strong>52.85%</strong> (+6.55 pp), <code>N=1,024</code> to <strong>40.48%</strong> (+3.18 pp), and unseen <code>held_out N=32/64</code> past <code>backoff</code>.</li>
   </ol>
 
-  <h2>3. Main Results</h2>
+  <h2 id="results"><span>3. Main Results</span></h2>
 
-  <h3>3.1 Base vs. Fine-Tuned on Disjoint Unseen Seeds (<code>900000+</code>)</h3>
-  <table>
-    <thead>
-      <tr><th>Split (Disjoint <code>900000+</code> Seeds)</th><th>Base Qwen3-4B</th><th>GRPO r3-selfplay</th><th>Decentralized Backoff</th><th>Central-Greedy*</th><th>Paired p-value (vs Backoff)</th></tr>
-    </thead>
-    <tbody>
-      <tr><td><code>train_fam N=64</code> (10 eps, <code>900000..900009</code>)</td><td>5.62%</td><td class="hi">73.30% (13.0&times;)</td><td>55.7%</td><td>58.1%</td><td>9/10 wins (<code>p=0.0215</code>)</td></tr>
-      <tr><td><code>train_fam N=256</code> (10 eps, <code>901000..901009</code>, 4&times; unseen N)</td><td>3.88%</td><td class="hi">46.30% (11.9&times;)</td><td>36.6%</td><td>11.2%</td><td>10/10 wins (<code>p=0.0020</code>)</td></tr>
-      <tr><td><strong>20-Episode Headline Mean (<code>N=64/256</code>)</strong></td><td><strong>4.75%</strong></td><td class="hi">59.80% (12.6&times;)</td><td>46.15%</td><td>34.65%</td><td><strong>19/20 wins</strong></td></tr>
-      <tr><td><code>held_out N=8</code> (12 eps, unseen topologies)</td><td>&mdash;</td><td class="hi">71.5%</td><td>69.4%</td><td>&mdash;</td><td>beats greedy (64.6%) &amp; backoff</td></tr>
-      <tr><td><code>held_out N=32</code> (12 eps, unseen topologies)</td><td>&mdash;</td><td>38.5%</td><td>40.0%</td><td>&mdash;</td><td>10/0/2 vs greedy 29.1% (<code>p=0.0020</code>)</td></tr>
-    </tbody>
-  </table>
+  <h3>3.1 4-Stage Halo 1.3.0 Progression on Disjoint Unseen Seeds (<code>900000+</code>, 50 Episodes)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Split (Disjoint <code>900000+</code> Seeds)</th>
+          <th>Base Qwen3-4B</th>
+          <th>GRPO r3-selfplay</th>
+          <th>Online Env-GRPO r4 (Ours)</th>
+          <th>Decentralized Backoff</th>
+          <th>Central-Greedy*</th>
+          <th>r4 vs Backoff</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>train_fam N=64</code> (10 eps, <code>900000..900009</code>)</td><td class="num">5.62%</td><td class="num">73.30%</td><td class="hi num">70.89% (12.6&times;)</td><td class="num">55.73%</td><td class="num">58.08%</td><td>+15.16 pp &middot; 9/10 (<code>p=0.0215</code>)</td></tr>
+        <tr><td><code>train_fam N=256</code> (10 eps, <code>901000..901009</code>, 4&times; unseen)</td><td class="num">3.88%</td><td class="num">46.30%</td><td class="hi num">52.85% (13.6&times;)</td><td class="num">36.60%</td><td class="num">11.25%</td><td><strong>+16.25 pp &middot; 10/10 (<code>p=0.0020</code>)</strong></td></tr>
+        <tr><td><strong>20-Episode Headline Mean (<code>N=64/256</code>)</strong></td><td class="num"><strong>4.75%</strong></td><td class="num">59.80%</td><td class="hi num">61.87% (13.0&times;)</td><td class="num">46.17%</td><td class="num">34.67%</td><td><strong>19/20 wins (+15.70 pp)</strong></td></tr>
+        <tr><td><code>held_out N=8</code> (12 eps, unseen topologies)</td><td class="num">&mdash;</td><td class="num">71.50%</td><td class="num">69.79%</td><td class="num">69.44%</td><td class="num">79.17%</td><td>+0.35 pp (beats greedy +5.21 pp)</td></tr>
+        <tr><td><code>held_out N=32</code> (12 eps, unseen topologies)</td><td class="num">&mdash;</td><td class="num">38.50%</td><td class="hi num">41.67% (+3.17 pp)</td><td class="num">40.02%</td><td class="num">48.26%</td><td><strong>+1.65 pp (9/3/0)</strong>; vs greedy <code>p=0.0039</code></td></tr>
+        <tr><td><code>held_out N=64</code> (6 eps, unseen topologies)</td><td class="num">&mdash;</td><td class="num">30.00%</td><td class="hi num">35.85% (+5.85 pp)</td><td class="num">30.21%</td><td class="num">30.29%</td><td><strong>+5.64 pp</strong> (beats central-greedy +5.56 pp)</td></tr>
+      </tbody>
+    </table>
+  </div>
 
   <h3>3.2 Zero-Shot 16&times; Scaling to <code>N=1,024</code> Agents (3 Unseen Episodes, <code>701000..701002</code>)</h3>
-  <table>
-    <thead>
-      <tr><th>Policy</th><th>Mean Completion</th><th>Pipeline</th><th>Scarce Cap</th><th>Layered Random</th><th>Parse Error Rate</th></tr>
-    </thead>
-    <tbody>
-      <tr><td><strong>GRPO r3-selfplay (4B, decentralized)</strong></td><td class="hi">37.3%</td><td class="hi">40.7%</td><td class="hi">30.9%</td><td class="hi">40.3%</td><td>0.0016% (3 / 184,320)</td></tr>
-      <tr><td>Decentralized <code>backoff</code></td><td>30.7%</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0%</td></tr>
-      <tr><td>Decentralized <code>greedy</code></td><td>20.4%</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0%</td></tr>
-      <tr><td>Budgeted <code>central-greedy</code>*</td><td>3.3%</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0%</td></tr>
-      <tr><td>Idealized <code>central-unbounded</code>* (upper bound)</td><td>88.2%</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0%</td></tr>
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Policy</th>
+          <th>Mean Completion</th>
+          <th>Pipeline</th>
+          <th>Scarce Cap</th>
+          <th>Layered Random</th>
+          <th>Grant Eff.</th>
+          <th>Parse Error Rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Online Env-GRPO r4 (4B, Champion)</strong></td><td class="hi num">40.48%</td><td class="hi num">43.00%</td><td class="hi num">34.47%</td><td class="hi num">43.98%</td><td class="hi num">54.4%</td><td class="num">0.0033% (6 / 184,320)</td></tr>
+        <tr><td>Self-Play GRPO r3 (4B, Stage 3)</td><td class="num">37.30%</td><td class="num">40.70%</td><td class="num">30.90%</td><td class="num">40.30%</td><td class="num">42.9%</td><td class="num">0.0016% (3 / 184,320)</td></tr>
+        <tr><td>Decentralized <code>backoff</code></td><td class="num">30.70%</td><td class="num">33.90%</td><td class="num">22.00%</td><td class="num">36.30%</td><td class="num">&mdash;</td><td class="num">0%</td></tr>
+        <tr><td>Decentralized <code>greedy</code></td><td class="num">20.40%</td><td class="num">22.80%</td><td class="num">15.20%</td><td class="num">23.20%</td><td class="num">&mdash;</td><td class="num">0%</td></tr>
+        <tr><td>Budgeted <code>central-greedy</code>*</td><td class="num">3.30%</td><td class="num">3.20%</td><td class="num">3.20%</td><td class="num">3.40%</td><td class="num">0.0%</td><td class="num">0%</td></tr>
+        <tr><td>Idealized <code>central-unbounded</code>* (upper bound)</td><td class="num">88.20%</td><td class="num">99.90%</td><td class="num">66.10%</td><td class="num">98.60%</td><td class="num">&mdash;</td><td class="num">0%</td></tr>
+      </tbody>
+    </table>
+  </div>
   <div class="warn">
     <strong>Scheduler Budget Caveat (*):</strong> <code>central-greedy</code> models a realistic bounded central dispatcher (12 actions/tick, 48-task view). An idealized <code>central-unbounded</code> oracle (<code>budget=view=N</code>) still achieves 88.2% at <code>N=1,024</code> and serves as an upper bound.
   </div>
 
   <h3>3.3 General Capability Retention &amp; Real-Task Dual-Plane Coding Swarm</h3>
   <p>
-    To verify that post-training did not collapse general reasoning or coding (a key competition disqualification risk),
-    we evaluated <code>Qwen/Qwen3-4B-Instruct-2507</code> vs. <code>grpo/r3_selfplay/merged</code> without the <code>Action: </code> prefill:
+    To verify that post-training did not collapse general reasoning or coding, we evaluated <code>Qwen/Qwen3-4B-Instruct-2507</code>
+    vs. <code>grpo/r3_selfplay/merged</code> and <code>grpo/r4_online/merged</code> without the <code>Action: </code> prefill:
   </p>
   <ul>
-    <li><strong>GSM8K (100 test problems):</strong> Base <code>93.0%</code> &rarr; <span class="hi">GRPO r3 95.0% (+2.0 pp)</span>, 0.0% <code>Action:</code> format leak.</li>
-    <li><strong>HumanEval (all 164 Python problems, unit-tested <code>pass@1</code>):</strong> Base <code>86.6%</code> &rarr; <strong>GRPO r3 84.1% (-2.4 pp)</strong>, 0.0% <code>Action:</code> format leak.</li>
-    <li><strong>Live Real-Task Dual-Plane Coding Swarm (ICRN 16 GB GPU, 20s runtime):</strong> Running <code>scripts/demo_real_coding_swarm.py</code> with ONE loaded <code>grpo/r3_selfplay/merged</code> instance, 8 agents self-organized a 6-module dependent Python analytics pipeline DAG in 23 ticks (0/184 parse errors; including live lease recovery <code>A03 -&gt; Action: reclaim T001</code> at tick 7), and 4 distinct agents synthesized 5/6 real Python modules passing live unit tests on the first try.</li>
+    <li><strong>GSM8K (100 test problems):</strong> Base <code>93.0%</code> &rarr; GRPO r3 <code>95.0%</code> &rarr; <span class="hi">Online Env-GRPO r4 94.0% (+1.0 pp vs Base)</span>, 0.0% <code>Action:</code> format leak.</li>
+    <li><strong>HumanEval (all 164 Python problems, unit-tested <code>pass@1</code>):</strong> Base <code>86.6%</code> &rarr; GRPO r3 <code>84.1%</code> &rarr; <span class="hi">Online Env-GRPO r4 85.37% (+1.27 pp recovery vs r3)</span>, 0.0% <code>Action:</code> format leak.</li>
+    <li><strong>Live Real-Task Dual-Plane Coding Swarm (ICRN 16 GB GPU, 20s runtime):</strong> Running <code>scripts/demo_real_coding_swarm.py</code> with one loaded <code>grpo/r3_selfplay/merged</code> instance, 8 agents self-organized a 6-module dependent Python analytics pipeline DAG in 23 ticks (0/184 parse errors; including live lease recovery <code>A03 -&gt; Action: reclaim T001</code> at tick 7), and 4 distinct agents synthesized 5/6 real Python modules passing live unit tests on the first try.</li>
   </ul>
 
-  <h2>4. How to Reproduce</h2>
-  <pre><code># Evaluate fine-tuned model on 20 disjoint unseen-seed episodes (1x H100, ~4 min, public Halo vLLM image)
+  <h3>3.4 <code>SwarmCodeBench</code>: Dual-Plane Python Synthesis &amp; Live Unit-Test Scaling (<code>N = 8 &rarr; 1,024</code>, <code>r3_selfplay</code>)</h3>
+  <p>
+    On <code>SwarmCodeBench</code> (seed <code>950000</code>, <code>max_ticks=60</code>, 5% node crashes, scarce <code>s2</code> capability, isolated live Python unit-test execution), the same single 4B weight (<code>grpo/r3_selfplay/merged</code>) handles both decentralized DAG coordination (<code>Action: </code> prefill) and Python module synthesis (no prefill) across all 7 scales (matching the interactive traces above):
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Scale N</th>
+          <th>Modules</th>
+          <th>Base DAG%</th>
+          <th>Base Live Tests%</th>
+          <th>Ours DAG%</th>
+          <th>Ours Live Tests%</th>
+          <th>Ours Grants</th>
+          <th>Reclaims</th>
+          <th>Parse Err</th>
+          <th>Ticks</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">8</td><td class="num">6</td><td class="num">0.00%</td><td class="num">0.00% (0/6)</td><td class="hi num">100.00%</td><td class="hi num">83.33% (5/6)</td><td class="num">0</td><td class="num">0</td><td class="num">0.00%</td><td class="num">20</td></tr>
+        <tr><td class="num">16</td><td class="num">12</td><td class="num">0.00%</td><td class="num">0.00% (0/12)</td><td class="hi num">100.00%</td><td class="hi num">75.00% (9/12)</td><td class="num">2</td><td class="num">0</td><td class="num">0.00%</td><td class="num">21</td></tr>
+        <tr><td class="num">32</td><td class="num">24</td><td class="num">83.33%</td><td class="num">62.50% (15/24)</td><td class="hi num">100.00%</td><td class="hi num">83.33% (20/24)</td><td class="num">16</td><td class="num">0</td><td class="num">0.00%</td><td class="num">25</td></tr>
+        <tr><td class="num">64</td><td class="num">48</td><td class="num">66.67%</td><td class="num">47.92% (23/48)</td><td class="hi num">100.00%</td><td class="hi num">79.17% (38/48)</td><td class="num">32</td><td class="num">3</td><td class="num">0.00%</td><td class="num">26</td></tr>
+        <tr><td class="num">256</td><td class="num">144</td><td class="num">15.97%</td><td class="num">5.56% (8/144)</td><td class="hi num">100.00%</td><td class="hi num">81.25% (117/144)</td><td class="num">144</td><td class="num">6</td><td class="num">0.00%</td><td class="num">26</td></tr>
+        <tr><td class="num">512</td><td class="num">288</td><td class="num">10.42%</td><td class="num">5.21% (15/288)</td><td class="hi num">100.00%</td><td class="hi num">80.56% (232/288)</td><td class="num">258</td><td class="num">2</td><td class="num">0.00%</td><td class="num">28</td></tr>
+        <tr><td class="num"><strong>1,024</strong></td><td class="num"><strong>384</strong></td><td class="num">7.03%</td><td class="num">2.60% (10/384)</td><td class="hi num">100.00%</td><td class="hi num">81.51% (313/384)</td><td class="num"><strong>576</strong></td><td class="num"><strong>22</strong></td><td class="num"><strong>0.00%</strong></td><td class="num"><strong>35</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.5 Related Work</h3>
+  <ul>
+    <li><strong>Inference-Only Orchestration (OpenAI Swarm, LangGraph Swarm, SwarmSys):</strong> Rely on prompted handoff routers or global state graphs with un-tuned frontier models; we instead post-train a single 4B weight for strictly local O(d) zero-broadcast coordination that scales zero-shot to 1,024 concurrent agents.</li>
+    <li><strong>Decentralized Blackboard &amp; Queue Architectures (AgentNet, DeLM):</strong> Coordinate peers via shared global blackboards or message queues; our protocol eliminates broadcast entirely, coupling dynamic peer-mesh formation with atomic capability lending (<code>grant</code>/<code>revoke</code>) and crash lease recovery (<code>reclaim</code>).</li>
+    <li><strong>Small-Team Multi-Agent RL (M-GRPO, DA-GRPO):</strong> Optimize cooperative LLM teams at small fixed N (2&ndash;8 agents) using global team returns; our scale-invariant local causal subgraph PBRS (<code>v2_local</code>) + iterative self-play GRPO avoids N-vanishing credit assignment and generalizes 16&times; beyond training scale.</li>
+    <li><strong>Swarm Benchmarks (SwarmBench):</strong> Evaluate emergent multi-agent grid or toy coordination in isolation; <code>SwarmCodeBench</code> pairs 1,024-agent decentralized DAG scheduling with live execution-plane Python synthesis and isolated unit-test verification on the same dual-plane checkpoint.</li>
+  </ul>
+
+  <h2 id="reproduce"><span>4. How to Reproduce</span></h2>
+  <pre class="cmd"><code># Evaluate champion Online Env-GRPO r4 model on 20 disjoint unseen-seed episodes (1x H100, ~4 min, public Halo vLLM image)
 python3 projects/swarm-selforg/scripts/run_submission_eval.py \
-  --model Patrick34811/swarm-selforg-qwen3-4b-grpo-r3 \
+  --model Patrick34811/swarm-selforg-qwen3-4b-grpo-r4-online \
   --suite standard --seed-offset 0
 
 # Compare against base Qwen/Qwen3-4B-Instruct-2507 on the exact same seeds
@@ -167,20 +1040,22 @@ python3 projects/swarm-selforg/scripts/run_submission_eval.py \
   --model Qwen/Qwen3-4B-Instruct-2507 \
   --suite standard --seed-offset 0</code></pre>
 
-  <h2>5. Platforms Used</h2>
-  <table>
-    <thead>
-      <tr><th>Platform</th><th>What we used it for</th></tr>
-    </thead>
-    <tbody>
-      <tr><td><strong>Modal</strong></td><td>All H100 GPU post-training (Halo 1.3.0 SFT r2, Offline GRPO r2-fix, Self-Play GRPO r3), self-play rollout generation, N=1,024 scaling eval, 50-episode 900k rigor eval, and GSM8K/HumanEval retention eval (~$24 total metered H100 compute).</td></tr>
-      <tr><td><strong>HuggingFace</strong></td><td>Hosted the merged checkpoint (<code>Patrick34811/swarm-selforg-qwen3-4b-grpo-r3</code>), full training datasets (<code>Patrick34811/swarm-selforg-halo-datasets</code>), and this public Writeup Space.</td></tr>
-      <tr><td><strong>OpenAI API</strong></td><td>Frontier reference baseline evaluation (<code>gpt-6-luna</code> on <code>N=8</code> offline + closed-loop splits, ~$9.46).</td></tr>
-      <tr><td><strong>ICRN GPU Node</strong></td><td>End-to-end live verification of the dual-plane real-task Python coding swarm demo (16 GB GPU, 20s runtime).</td></tr>
-    </tbody>
-  </table>
+  <h2 id="platforms"><span>Platforms Used</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Platform</th><th>What we used it for</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Modal</strong></td><td>All H100 GPU post-training (Halo 1.3.0 SFT r2, Offline GRPO r2-fix, Self-Play GRPO r3, and 2&times;H100 Online Env-GRPO r4 via <code>environmental.py</code>), <code>SwarmCodeBench</code> 7-scale traces, N=1,024 scaling evals, 50-episode 900k rigor evals, and GSM8K/HumanEval retention evals (~$39 total metered H100 compute, covered by credits).</td></tr>
+        <tr><td><strong>HuggingFace</strong></td><td>Hosted merged checkpoints (<code>Patrick34811/swarm-selforg-qwen3-4b-grpo-r4-online</code> &amp; <code>grpo-r3</code>), full training datasets (<code>Patrick34811/swarm-selforg-halo-datasets</code>), and this interactive Static Space.</td></tr>
+        <tr><td><strong>OpenAI API</strong></td><td>Frontier reference baseline evaluation (<code>gpt-6-luna</code> on <code>N=8</code> offline + closed-loop splits, ~$9.46; zero training data generated from OpenAI).</td></tr>
+        <tr><td><strong>ICRN GPU Node</strong></td><td>End-to-end live verification of the dual-plane real-task Python coding swarm demo (16 GB GPU, 20s runtime).</td></tr>
+      </tbody>
+    </table>
+  </div>
 
-  <h2>6. Third-Party Materials &amp; Attribution</h2>
+  <h2><span>Third-Party Materials &amp; Attribution</span></h2>
   <ul>
     <li><strong>White Circle Halo v1.3.0</strong> (<code>public.ecr.aws/whitecircle/halo:hopper-1.3.0</code>, <code>vllm-0.32.0-1.3.0</code>) &mdash; Halo License.</li>
     <li><strong>Base Model:</strong> <code>Qwen/Qwen3-4B-Instruct-2507</code> &mdash; Apache-2.0.</li>
@@ -188,6 +1063,986 @@ python3 projects/swarm-selforg/scripts/run_submission_eval.py \
     <li><strong>Frontier Baseline:</strong> OpenAI <code>gpt-6-luna</code> (API evaluation only; zero training data generated from OpenAI).</li>
     <li><strong>Training &amp; Multi-Agent Eval Data:</strong> 100% deterministically generated by <code>swarm-selforg</code> (Apache-2.0).</li>
   </ul>
+
+  <footer class="foot">
+    <span>Team lead: @PatrickEleeve &middot; WhiteCircle Halo Competition (<code>ft-hf</code> + <code>modal</code>)</span>
+    <span>Zero-CDN Static Space &middot; All visualizations rendered client-side</span>
+  </footer>
 </div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 0. CENTRALIZED BENCHMARK DATA & INTEGRATION HOOKS
+  //    Update `codeBench` and `r4Online` below once @code-bench / @online-r4
+  //    finalize their runs — the Scaling Curve Explorer renders them directly.
+  // =========================================================================
+  const SCALES = [8, 16, 32, 64, 256, 512, 1024];
+
+  window.SWARM_SPACE_DATA = {
+    scales: SCALES,
+    // Primary closed-loop coordination scaling (train_fam, 60 ticks, 5% crash)
+    // Values are DAG completion % (null = not evaluated at that exact N).
+    core: {
+      note: '<strong>4-Stage Halo 1.3.0 Ablation Ladder &amp; Upper-Bound Note:</strong> <code>Online Env-GRPO r4</code> reaches <strong>52.85%</strong> at <code>N=256</code> (+6.55 pp over <code>r3</code>) and <strong>40.48%</strong> at <code>N=1,024</code> (+3.18 pp over <code>r3</code>, 12.3&times; budgeted <code>central-greedy</code>). An idealized <code>central-unbounded</code> oracle (<code>budget=view=N</code>) achieves <strong>88.2%</strong> at <code>N=1,024</code> (toggleable above) and serves as the centralized upper bound.',
+      series: [
+        { id: "r4", label: "Online Env-GRPO r4 (Champion)", color: "#22d3ee", width: 3.4, visible: true, values: [null, null, null, 70.89, 52.85, null, 40.48] },
+        { id: "r3", label: "Self-Play GRPO r3", color: "#34d399", width: 2.7, visible: true, values: [83.3, 86.5, 81.3, 73.3, 46.3, null, 37.3] },
+        { id: "r2fix", label: "Offline GRPO r2-fix", color: "#60a5fa", width: 2.1, visible: true, values: [84.2, 73.5, 49.2, 37.9, 21.8, null, null] },
+        { id: "sft", label: "SFT r2", color: "#a78bfa", width: 1.9, visible: true, values: [80.4, 40.4, 32.3, 24.4, null, null, null] },
+        { id: "base", label: "Base Qwen3-4B", color: "#f87171", width: 2.0, visible: true, values: [16.3, null, 13.1, 5.62, 3.88, null, null] },
+        { id: "backoff", label: "Decentralized backoff", color: "#fbbf24", width: 2.1, dash: "6,4", visible: true, values: [91.3, 73.3, 64.7, 55.73, 36.6, null, 30.7] },
+        { id: "cgreedy", label: "Budgeted central-greedy", color: "#f472b6", width: 2.0, dash: "3,4", visible: true, values: [99.2, 97.5, 85.0, 58.08, 11.25, null, 3.3] },
+        { id: "cunbound", label: "central-unbounded (Oracle UB)", color: "#94a3b8", width: 1.6, dash: "2,4", visible: false, values: [99.2, 97.5, 97.1, 95.52, 94.21, null, 88.2] }
+      ]
+    },
+    // Verified SwarmCodeBench results (docs/swarm_code_bench_results.json, Modal H100 ap-xN5mKuBl4zBHec0FE40QHX, r3_selfplay).
+    // Scales: [8, 16, 32, 64, 256, 512, 1024].
+    codeBench: {
+      note: '<strong>SwarmCodeBench (<code>r3_selfplay</code>, Modal H100, Seed 950000, 5% Crash):</strong> Same single 4B weight achieves <strong>100.0% DAG completion</strong> across all 7 scales up to <code>N=1,024</code> (384 modules, <strong>81.51%</strong> live unit tests = 313/384, 576 grants, 22 reclaims, 0.00% parse err), while Base <code>Qwen3-4B</code> collapses to <code>7.03%</code> DAG / <code>2.60%</code> live unit tests (10/384) with 0 grants.',
+      series: [
+        { id: "cb_ours_dag", label: "GRPO r3 — DAG Completion %", color: "#34d399", width: 3.2, visible: true, values: [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0] },
+        { id: "cb_ours_pass", label: "GRPO r3 — Live Unit-Test Pass %", color: "#22d3ee", width: 2.8, dash: "5,3", visible: true, values: [83.33, 75.0, 83.33, 79.17, 81.25, 80.56, 81.51] },
+        { id: "cb_base_dag", label: "Base Qwen3-4B — DAG Completion %", color: "#f87171", width: 2.2, visible: true, values: [0.0, 0.0, 83.33, 66.67, 15.97, 10.42, 7.03] },
+        { id: "cb_base_pass", label: "Base Qwen3-4B — Live Unit-Test Pass %", color: "#fbbf24", width: 2.0, dash: "4,4", visible: true, values: [0.0, 0.0, 62.5, 47.92, 5.56, 5.21, 2.6] }
+      ]
+    },
+    // Verified Halo 1.3.0 Online Multi-Turn Env-GRPO Round 4 (docs/online-grpo-r4.md, Modal ap-JzQpnDLCbjX09ZfB0FLBH0 + ap-pYJoQp14OQdXkCoRiOovOX)
+    r4Online: {
+      note: '<strong>Halo 1.3.0 Online Multi-Turn Env-GRPO (<code>r4_online</code>, <code>environmental.py</code>):</strong> Decisively beats <code>r3_selfplay</code> on 4&times; unseen <code>N=256</code> (<strong>52.85%</strong> vs 46.30%, +6.55 pp, 72.3% grant eff), 16&times; unseen <code>N=1,024</code> (<strong>40.48%</strong> vs 37.30%, +3.18 pp, 3/3 wins, 54.4% grant eff), and unseen <code>held_out N=32/64</code> (<strong>41.67%</strong> / <strong>35.85%</strong>, both now beating <code>backoff</code>).',
+      series: [
+        { id: "r4_online", label: "Online Env-GRPO r4 (train_fam 900k/701k)", color: "#22d3ee", width: 3.4, visible: true, values: [null, null, null, 70.89, 52.85, null, 40.48] },
+        { id: "r3_ref", label: "Self-Play GRPO r3 (train_fam 900k/701k)", color: "#34d399", width: 2.6, dash: "5,3", visible: true, values: [null, null, null, 73.3, 46.3, null, 37.3] },
+        { id: "r4_ho", label: "Online Env-GRPO r4 (held_out 900k)", color: "#a78bfa", width: 2.6, visible: true, values: [69.79, null, 41.67, 35.85, null, null, null] },
+        { id: "r3_ho", label: "Self-Play GRPO r3 (held_out 900k)", color: "#60a5fa", width: 2.0, dash: "4,4", visible: true, values: [71.5, null, 38.5, 30.0, null, null, null] },
+        { id: "backoff_ref", label: "Decentralized backoff (train_fam)", color: "#fbbf24", width: 1.9, dash: "3,4", visible: true, values: [91.3, 73.3, 64.7, 55.73, 36.6, null, 30.7] }
+      ]
+    }
+  };
+
+  // =========================================================================
+  // 1. DETERMINISTIC FALLBACK TRACE GENERATOR (USED ONLY IF JSON IS MISSING)
+  // =========================================================================
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function buildFallbackTrace(N) {
+    const rng = mulberry32(1337 + N * 97);
+    const coords = [];
+    if (N <= 64) {
+      for (let i = 0; i < N; i++) {
+        const ang = (2 * Math.PI * i) / N - Math.PI / 2;
+        coords.push([Math.cos(ang) * 0.84, Math.sin(ang) * 0.84]);
+      }
+    } else {
+      const innerCount = Math.floor(N * 0.36);
+      const outerCount = N - innerCount;
+      for (let i = 0; i < innerCount; i++) {
+        const ang = (2 * Math.PI * i) / innerCount - Math.PI / 2;
+        coords.push([Math.cos(ang) * 0.50, Math.sin(ang) * 0.50]);
+      }
+      for (let i = 0; i < outerCount; i++) {
+        const ang = (2 * Math.PI * i) / outerCount - Math.PI / 2;
+        coords.push([Math.cos(ang) * 0.88, Math.sin(ang) * 0.88]);
+      }
+    }
+
+    const nTasks = N * 3;
+    const targetPct = ({ 8: 83.3, 16: 86.5, 32: 81.3, 64: 73.3, 256: 46.3, 512: 41.2, 1024: 37.3 })[N] || 50.0;
+    const finalDone = Math.round((nTasks * targetPct) / 100);
+    const ticks = [];
+    const crashedSet = new Set();
+    let cumDone = 0;
+    let cumTests = 0;
+    let totalGrants = 0;
+    let totalReclaims = 0;
+    let totalCrashes = 0;
+
+    for (let t = 0; t < 60; t++) {
+      const progress = Math.pow((t + 1) / 60, 0.82);
+      cumDone = Math.min(finalDone, Math.round(finalDone * progress));
+      cumTests = Math.round(cumDone * 0.86);
+
+      // Simulate ~5% node crashes over episode with periodic reclaims
+      const newEdges = [];
+      const grants = [];
+      const reclaims = [];
+      const active = [];
+
+      if (t > 2 && t % 7 === 0 && crashedSet.size < Math.max(1, Math.round(N * 0.05))) {
+        const idx = Math.floor(rng() * N);
+        if (!crashedSet.has(idx)) {
+          crashedSet.add(idx);
+          totalCrashes++;
+        }
+      }
+      if (t > 5 && crashedSet.size > 0 && t % 5 === 0) {
+        const rescuer = Math.floor(rng() * N);
+        if (!crashedSet.has(rescuer)) {
+          reclaims.push(rescuer);
+          totalReclaims++;
+        }
+      }
+
+      const edgeBurst = Math.max(1, Math.min(28, Math.round(N * (t < 15 ? 0.14 : 0.03))));
+      for (let e = 0; e < edgeBurst; e++) {
+        const u = Math.floor(rng() * N);
+        const step = 1 + Math.floor(rng() * Math.min(10, Math.max(2, Math.floor(N / 4))));
+        const v = (u + step) % N;
+        if (u !== v) newEdges.push([u, v]);
+      }
+
+      const grantBurst = t >= 3 ? Math.max(1, Math.min(12, Math.round(N * 0.025))) : 0;
+      for (let g = 0; g < grantBurst; g++) {
+        const u = Math.floor(rng() * N);
+        const v = (u + 1 + Math.floor(rng() * Math.min(24, N - 1))) % N;
+        if (!crashedSet.has(u) && !crashedSet.has(v)) {
+          grants.push([u, v]);
+          totalGrants++;
+        }
+      }
+
+      const activeCount = Math.min(N - crashedSet.size, Math.max(2, Math.round(N * 0.28)));
+      for (let a = 0; a < activeCount; a++) {
+        const idx = (t * 7 + a * 3 + Math.floor(rng() * 5)) % N;
+        if (!crashedSet.has(idx)) active.push(idx);
+      }
+
+      ticks.push({
+        t,
+        done: cumDone,
+        tests_pass: cumTests,
+        crashed: Array.from(crashedSet),
+        new_edges: newEdges,
+        grants,
+        reclaims,
+        active
+      });
+    }
+
+    const sample_modules = [
+      {
+        task_id: "T000",
+        fn: "parse_metrics",
+        agent: "A02",
+        passed: true,
+        msg: "4/4 assertions passed (preview sample from ICRN dual-plane run)",
+        code:
+`def parse_metrics(raw_lines: list[str]) -> list[dict]:
+    """Parse key=value telemetry lines into typed metric records."""
+    records = []
+    for line in raw_lines:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        item = {}
+        for part in line.split():
+            if "=" not in part:
+                continue
+            k, v = part.split("=", 1)
+            try:
+                item[k] = float(v) if "." in v else int(v)
+            except ValueError:
+                item[k] = v
+        if item:
+            records.append(item)
+    return records`
+      },
+      {
+        task_id: "T001",
+        fn: "detect_anomalies",
+        agent: "A03",
+        passed: true,
+        msg: "5/5 assertions passed (reclaimed after A01 lease expiry)",
+        code:
+`def detect_anomalies(values: list[float], z_thresh: float = 2.0) -> list[int]:
+    """Return indices where |value - mean| > z_thresh * std."""
+    n = len(values)
+    if n < 2:
+        return []
+    mean = sum(values) / n
+    var = sum((x - mean) ** 2 for x in values) / n
+    std = var ** 0.5
+    if std == 0.0:
+        return []
+    return [i for i, x in enumerate(values) if abs(x - mean) > z_thresh * std]`
+      },
+      {
+        task_id: "T002",
+        fn: "summarize_pipeline",
+        agent: "A05",
+        passed: true,
+        msg: "3/3 assertions passed (downstream DAG join)",
+        code:
+`def summarize_pipeline(records: list[dict], anomaly_idx: list[int]) -> dict:
+    """Aggregate pipeline telemetry counts and anomaly ratio."""
+    total = len(records)
+    flagged = len(anomaly_idx)
+    return {
+        "total": total,
+        "flagged": flagged,
+        "anomaly_rate": round(flagged / total, 4) if total else 0.0,
+    }`
+      }
+    ];
+
+    return {
+      _isFallback: true,
+      N,
+      model: "Patrick34811/swarm-selforg-qwen3-4b-grpo-r3 (offline preview)",
+      n_tasks: nTasks,
+      n_services: Math.max(2, Math.round(Math.log2(N))),
+      coords,
+      summary: {
+        dag_completion_pct: targetPct,
+        unit_test_pass_pct: +(targetPct * 0.86).toFixed(1),
+        parse_err_pct: N >= 1024 ? 0.0016 : 0.0,
+        guard_viol_pct: 0.14,
+        grants: totalGrants,
+        reclaims: totalReclaims,
+        crashes: totalCrashes
+      },
+      sample_modules,
+      ticks
+    };
+  }
+
+  // =========================================================================
+  // 2. HTML5 CANVAS REPLAY ENGINE (60 FPS, HiDPI, ALL 7 SCALES)
+  // =========================================================================
+  const canvas = document.getElementById("swarmCanvas");
+  const ctx = canvas.getContext("2d");
+  const stageEl = document.getElementById("canvasStage");
+  const tooltipEl = document.getElementById("nodeTooltip");
+  const fallbackBanner = document.getElementById("fallbackBanner");
+  const fallbackMsg = document.getElementById("fallbackMsg");
+  const traceStatusPill = document.getElementById("traceStatusPill");
+
+  const hudScaleTag = document.getElementById("hudScaleTag");
+  const hudDagPct = document.getElementById("hudDagPct");
+  const hudDagFrac = document.getElementById("hudDagFrac");
+  const hudDagBar = document.getElementById("hudDagBar");
+  const hudTick = document.getElementById("hudTick");
+  const hudTests = document.getElementById("hudTests");
+  const hudEdges = document.getElementById("hudEdges");
+  const hudGrants = document.getElementById("hudGrants");
+  const hudReclaims = document.getElementById("hudReclaims");
+  const hudCrashes = document.getElementById("hudCrashes");
+  const hudMeta = document.getElementById("hudMeta");
+
+  const playPauseBtn = document.getElementById("playPauseBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const retryTraceBtn = document.getElementById("retryTraceBtn");
+  const tickScrubber = document.getElementById("tickScrubber");
+  const scrubberLabel = document.getElementById("scrubberLabel");
+
+  const traceCache = new Map();
+  let currentN = 64;
+  let currentTrace = null;
+  let playing = true;
+  let speed = 1; // 1x, 2x, 4x
+  let simTime = 0; // continuous tick float [0, maxTick]
+  let lastFrameTs = performance.now();
+  let hoverNodeIdx = -1;
+
+  // Precomputed per-tick cumulative structures for O(1) scrubbing
+  let precomp = null;
+  let screenCoords = [];
+
+  function normalizeCoords(rawCoords, N) {
+    if (!Array.isArray(rawCoords) || rawCoords.length < N) {
+      return buildFallbackTrace(N).coords;
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < N; i++) {
+      const p = rawCoords[i];
+      if (p[0] < minX) minX = p[0];
+      if (p[0] > maxX) maxX = p[0];
+      if (p[1] < minY) minY = p[1];
+      if (p[1] > maxY) maxY = p[1];
+    }
+    const spanX = maxX - minX || 1;
+    const spanY = maxY - minY || 1;
+    const scale = Math.max(spanX, spanY);
+    const cx = (minX + maxX) * 0.5;
+    const cy = (minY + maxY) * 0.5;
+    const norm = new Array(N);
+    for (let i = 0; i < N; i++) {
+      norm[i] = [((rawCoords[i][0] - cx) / scale) * 1.82, ((rawCoords[i][1] - cy) / scale) * 1.82];
+    }
+    return norm;
+  }
+
+  function precomputeTrace(trace) {
+    const N = trace.N;
+    const ticks = trace.ticks || [];
+    const normCoords = normalizeCoords(trace.coords, N);
+    const edgeSet = new Set();
+    const edgeList = []; // { u, v, bornTick }
+    const cumEdgesCount = [];
+    const cumGrantsCount = [];
+    const cumReclaimsCount = [];
+    let gSum = 0;
+    let rSum = 0;
+
+    for (let i = 0; i < ticks.length; i++) {
+      const tk = ticks[i];
+      const ne = tk.new_edges || [];
+      for (let j = 0; j < ne.length; j++) {
+        const u = ne[j][0], v = ne[j][1];
+        if (u >= 0 && u < N && v >= 0 && v < N && u !== v) {
+          const key = u < v ? (u * 2048 + v) : (v * 2048 + u);
+          if (!edgeSet.has(key)) {
+            edgeSet.add(key);
+            edgeList.push({ u, v, born: i });
+          }
+        }
+      }
+      gSum += (tk.grants ? tk.grants.length : 0);
+      rSum += (tk.reclaims ? tk.reclaims.length : 0);
+      cumEdgesCount.push(edgeList.length);
+      cumGrantsCount.push(gSum);
+      cumReclaimsCount.push(rSum);
+    }
+
+    return { N, normCoords, ticks, edgeList, cumEdgesCount, cumGrantsCount, cumReclaimsCount };
+  }
+
+  function resizeCanvas() {
+    const rect = stageEl.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(300, Math.floor(rect.width));
+    const h = Math.max(440, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    computeScreenCoords(w, h);
+  }
+
+  function computeScreenCoords(w, h) {
+    if (!precomp) return;
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const radius = Math.min(w, h) * 0.44;
+    const nc = precomp.normCoords;
+    screenCoords = new Array(precomp.N);
+    for (let i = 0; i < precomp.N; i++) {
+      screenCoords[i] = [cx + nc[i][0] * radius, cy + nc[i][1] * radius];
+    }
+  }
+
+  function updateHUD(tickIdx) {
+    if (!currentTrace || !precomp || precomp.ticks.length === 0) return;
+    const maxIdx = precomp.ticks.length - 1;
+    const idx = Math.max(0, Math.min(maxIdx, tickIdx));
+    const tk = precomp.ticks[idx];
+    const nTasks = currentTrace.n_tasks || 1;
+    const pct = Math.min(100, (tk.done / nTasks) * 100);
+
+    hudScaleTag.textContent = `N=${currentTrace.N}`;
+    hudDagPct.textContent = `${pct.toFixed(1)}%`;
+    hudDagFrac.textContent = `${tk.done} / ${nTasks} tasks`;
+    hudDagBar.style.width = `${pct.toFixed(1)}%`;
+    hudTick.textContent = `${tk.t} / ${precomp.ticks[maxIdx].t}`;
+    hudTests.textContent = String(tk.tests_pass ?? 0);
+    hudEdges.textContent = String(precomp.cumEdgesCount[idx] ?? 0);
+    hudGrants.textContent = String(precomp.cumGrantsCount[idx] ?? 0);
+    hudReclaims.textContent = String(precomp.cumReclaimsCount[idx] ?? 0);
+    hudCrashes.textContent = String((tk.crashed || []).length);
+
+    tickScrubber.max = String(maxIdx);
+    tickScrubber.value = String(idx);
+    scrubberLabel.textContent = `Tick ${String(tk.t).padStart(2, "0")}/${precomp.ticks[maxIdx].t}`;
+  }
+
+  function drawFrame(nowTs) {
+    const dt = Math.min(0.1, (nowTs - lastFrameTs) / 1000);
+    lastFrameTs = nowTs;
+
+    if (precomp && precomp.ticks.length > 0) {
+      const maxTick = precomp.ticks.length - 1;
+      if (playing) {
+        const ticksPerSec = 2.6 * speed;
+        simTime += dt * ticksPerSec;
+        if (simTime > maxTick + 0.99) simTime = 0;
+      }
+      const tickIdx = Math.min(maxTick, Math.floor(simTime));
+      const frac = Math.max(0, Math.min(1, simTime - tickIdx));
+      updateHUD(tickIdx);
+      renderSwarm(tickIdx, frac, nowTs);
+    }
+
+    requestAnimationFrame(drawFrame);
+  }
+
+  function renderSwarm(tickIdx, frac, nowTs) {
+    const rect = stageEl.getBoundingClientRect();
+    const w = Math.max(300, Math.floor(rect.width));
+    const h = Math.max(440, Math.floor(rect.height));
+    const N = precomp.N;
+    const tk = precomp.ticks[tickIdx];
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle concentric guide rings
+    ctx.save();
+    ctx.strokeStyle = "rgba(96, 165, 250, 0.06)";
+    ctx.lineWidth = 1;
+    const baseR = Math.min(w, h) * 0.44;
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseR * 0.85, 0, Math.PI * 2);
+    ctx.stroke();
+    if (N >= 256) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseR * 0.48, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 1. Peer-Mesh Edges (cap rendered count for crisp 60 FPS at N=1024)
+    const edges = precomp.edgeList;
+    const maxEdgesToDraw = N >= 512 ? 900 : (N >= 256 ? 650 : 1200);
+    let visibleCount = 0;
+    for (let i = edges.length - 1; i >= 0; i--) {
+      if (edges[i].born <= tickIdx) {
+        visibleCount = i + 1;
+        break;
+      }
+    }
+    const startEdge = Math.max(0, visibleCount - maxEdgesToDraw);
+    ctx.save();
+    ctx.lineWidth = N >= 512 ? 0.65 : (N >= 256 ? 0.85 : 1.15);
+    for (let i = startEdge; i < visibleCount; i++) {
+      const e = edges[i];
+      const age = tickIdx - e.born;
+      const isFresh = age <= 1;
+      const alpha = isFresh
+        ? 0.58
+        : Math.max(N >= 512 ? 0.05 : 0.09, (N >= 256 ? 0.20 : 0.30) * Math.exp(-age * 0.045));
+      ctx.strokeStyle = isFresh ? `rgba(96, 165, 250, ${alpha})` : `rgba(125, 162, 232, ${alpha})`;
+      const p1 = screenCoords[e.u];
+      const p2 = screenCoords[e.v];
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Animated Amber Grant Arcs (current tick + fading previous tick)
+    const drawGrants = (grantList, phase, alphaScale) => {
+      if (!grantList || grantList.length === 0) return;
+      const cap = Math.min(grantList.length, N >= 512 ? 80 : 120);
+      ctx.save();
+      for (let i = 0; i < cap; i++) {
+        const u = grantList[i][0], v = grantList[i][1];
+        if (u < 0 || u >= N || v < 0 || v >= N) continue;
+        const p1 = screenCoords[u];
+        const p2 = screenCoords[v];
+        const mx = (p1[0] + p2[0]) * 0.5;
+        const my = (p1[1] + p2[1]) * 0.5;
+        // Bend control point softly toward center
+        const cpx = mx + (cx - mx) * 0.36;
+        const cpy = my + (cy - my) * 0.36;
+
+        ctx.strokeStyle = `rgba(251, 191, 36, ${0.72 * alphaScale})`;
+        ctx.lineWidth = N >= 256 ? 1.25 : 1.8;
+        ctx.beginPath();
+        ctx.moveTo(p1[0], p1[1]);
+        ctx.quadraticCurveTo(cpx, cpy, p2[0], p2[1]);
+        ctx.stroke();
+
+        // Travelling capability packet along quadratic Bezier
+        const t = phase;
+        const inv = 1 - t;
+        const bx = inv * inv * p1[0] + 2 * inv * t * cpx + t * t * p2[0];
+        const by = inv * inv * p1[1] + 2 * inv * t * cpy + t * t * p2[1];
+        ctx.fillStyle = `rgba(254, 240, 138, ${0.95 * alphaScale})`;
+        ctx.beginPath();
+        ctx.arc(bx, by, N >= 256 ? 2.2 : 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    if (tickIdx > 0) {
+      drawGrants(precomp.ticks[tickIdx - 1].grants, 1.0, Math.max(0, 0.35 * (1 - frac)));
+    }
+    drawGrants(tk.grants, frac, 1.0);
+
+    // 3. Agent Nodes (status bitmask: 0=idle, 1=active, 2=reclaim, 3=crashed)
+    const stateArr = new Uint8Array(N);
+    const act = tk.active || [];
+    for (let i = 0; i < act.length; i++) {
+      const idx = act[i];
+      if (idx >= 0 && idx < N) stateArr[idx] = 1;
+    }
+    const rec = tk.reclaims || [];
+    for (let i = 0; i < rec.length; i++) {
+      const idx = rec[i];
+      if (idx >= 0 && idx < N) stateArr[idx] = 2;
+    }
+    const cr = tk.crashed || [];
+    for (let i = 0; i < cr.length; i++) {
+      const idx = cr[i];
+      if (idx >= 0 && idx < N) stateArr[idx] = 3;
+    }
+
+    const nodeR = N <= 16 ? 10 : (N <= 32 ? 7.5 : (N <= 64 ? 5.2 : (N <= 256 ? 3.1 : (N <= 512 ? 2.2 : 1.7))));
+    const pulse = 0.5 + 0.5 * Math.sin(nowTs * 0.008);
+
+    for (let i = 0; i < N; i++) {
+      const p = screenCoords[i];
+      const st = stateArr[i];
+      let fill = "#475569";
+      if (st === 1) fill = "#34d399";
+      else if (st === 2) fill = "#22d3ee";
+      else if (st === 3) fill = "#f87171";
+
+      // Halo ring for reclaiming or crashed nodes
+      if (st === 2 || st === 3) {
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], nodeR + 3.0 + pulse * 3.2, 0, Math.PI * 2);
+        ctx.strokeStyle = st === 2
+          ? `rgba(34, 211, 238, ${0.55 + 0.35 * pulse})`
+          : `rgba(248, 113, 113, ${0.45 + 0.35 * pulse})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], i === hoverNodeIdx ? nodeR + 2.2 : nodeR, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+
+      if (N <= 32) {
+        ctx.strokeStyle = "rgba(7, 11, 20, 0.85)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      if (N <= 16) {
+        ctx.fillStyle = "#e8eefc";
+        ctx.font = "600 10px ui-monospace, Menlo, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`A${String(i).padStart(2, "0")}`, p[0], p[1] - nodeR - 8);
+      }
+    }
+  }
+
+  // Hover inspection on canvas
+  canvas.addEventListener("mousemove", (ev) => {
+    if (!precomp || !screenCoords.length) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = ev.clientX - rect.left;
+    const my = ev.clientY - rect.top;
+    let best = -1;
+    let bestD2 = 16 * 16;
+    for (let i = 0; i < screenCoords.length; i++) {
+      const dx = screenCoords[i][0] - mx;
+      const dy = screenCoords[i][1] - my;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        best = i;
+      }
+    }
+    hoverNodeIdx = best;
+    if (best >= 0) {
+      const tickIdx = Math.min(precomp.ticks.length - 1, Math.floor(simTime));
+      const tk = precomp.ticks[tickIdx];
+      let status = "IDLE";
+      if ((tk.crashed || []).includes(best)) status = "CRASHED";
+      else if ((tk.reclaims || []).includes(best)) status = "RECLAIMING";
+      else if ((tk.active || []).includes(best)) status = "ACTIVE";
+      const pad = precomp.N >= 1000 ? 4 : (precomp.N >= 100 ? 3 : 2);
+      tooltipEl.textContent = `Agent A${String(best).padStart(pad, "0")} · ${status}`;
+      tooltipEl.style.left = `${Math.min(rect.width - 170, mx + 12)}px`;
+      tooltipEl.style.top = `${Math.max(8, my - 28)}px`;
+      tooltipEl.style.display = "block";
+    } else {
+      tooltipEl.style.display = "none";
+    }
+  });
+  canvas.addEventListener("mouseleave", () => {
+    hoverNodeIdx = -1;
+    tooltipEl.style.display = "none";
+  });
+
+  async function loadScale(N, forceRefetch = false) {
+    currentN = N;
+    document.querySelectorAll("#scalePills .pill-btn").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.n) === N);
+    });
+
+    traceStatusPill.className = "status-pill";
+    traceStatusPill.textContent = `Fetching trace_N${N}.json…`;
+
+    let trace = !forceRefetch ? traceCache.get(N) : null;
+    if (!trace) {
+      try {
+        const resp = await fetch(`./traces/trace_N${N}.json`, { cache: "no-cache" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        trace = await resp.json();
+        trace._isFallback = false;
+        traceCache.set(N, trace);
+        // Auto-hydrate SwarmCodeBench chart slot if real trace loaded
+        const scaleIdx = SCALES.indexOf(N);
+        if (scaleIdx >= 0 && trace.summary) {
+          const cb = window.SWARM_SPACE_DATA.codeBench.series;
+          if (cb[0].values[scaleIdx] == null && typeof trace.summary.dag_completion_pct === "number") {
+            cb[0].values[scaleIdx] = trace.summary.dag_completion_pct;
+          }
+          if (cb[1].values[scaleIdx] == null && typeof trace.summary.unit_test_pass_pct === "number") {
+            cb[1].values[scaleIdx] = trace.summary.unit_test_pass_pct;
+          }
+          if (currentChartMode === "codebench") renderScalingChart();
+        }
+      } catch (_err) {
+        trace = buildFallbackTrace(N);
+      }
+    }
+
+    currentTrace = trace;
+    precomp = precomputeTrace(trace);
+    simTime = 0;
+    resizeCanvas();
+    updateHUD(0);
+
+    if (trace._isFallback) {
+      traceStatusPill.className = "status-pill fallback";
+      traceStatusPill.textContent = "Preview Mode (No Trace JSON)";
+      fallbackMsg.innerHTML = `Trace not found at <code>./traces/trace_N${N}.json</code> &mdash; showing deterministic offline UI preview.`;
+      fallbackBanner.classList.add("show");
+    } else {
+      traceStatusPill.className = "status-pill live";
+      traceStatusPill.textContent = `Live H100 Trace · N=${N}`;
+      fallbackBanner.classList.remove("show");
+    }
+
+    const s = trace.summary || {};
+    hudMeta.innerHTML =
+      `Model: ${escapeHtml(trace.model || "grpo/r3_selfplay/merged")}<br/>` +
+      `Parse err: ${(s.parse_err_pct ?? 0).toFixed(3)}% &middot; Guard viol: ${(s.guard_viol_pct ?? 0).toFixed(2)}%<br/>` +
+      `Services: ${trace.n_services ?? "—"} &middot; Final DAG: ${(s.dag_completion_pct ?? 0).toFixed(1)}%`;
+
+    renderCodeInspector(trace);
+  }
+
+  // Controls wiring
+  document.getElementById("scalePills").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".pill-btn");
+    if (!btn) return;
+    loadScale(Number(btn.dataset.n));
+  });
+
+  playPauseBtn.addEventListener("click", () => {
+    playing = !playing;
+    playPauseBtn.innerHTML = playing ? "&#9646;&#9646; Pause" : "&#9654; Play";
+    playPauseBtn.classList.toggle("primary", playing);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    simTime = 0;
+    updateHUD(0);
+  });
+
+  retryTraceBtn.addEventListener("click", () => loadScale(currentN, true));
+
+  document.getElementById("speedPills").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".pill-btn");
+    if (!btn) return;
+    speed = Number(btn.dataset.speed);
+    document.querySelectorAll("#speedPills .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+  });
+
+  tickScrubber.addEventListener("input", () => {
+    playing = false;
+    playPauseBtn.innerHTML = "&#9654; Play";
+    playPauseBtn.classList.remove("primary");
+    simTime = Number(tickScrubber.value);
+    updateHUD(Math.floor(simTime));
+  });
+
+  window.addEventListener("keydown", (ev) => {
+    if (ev.target && ["INPUT", "TEXTAREA", "BUTTON"].includes(ev.target.tagName)) return;
+    if (ev.code === "Space") {
+      ev.preventDefault();
+      playPauseBtn.click();
+    } else if (ev.code === "ArrowRight" && precomp) {
+      playing = false;
+      playPauseBtn.innerHTML = "&#9654; Play";
+      playPauseBtn.classList.remove("primary");
+      simTime = Math.min(precomp.ticks.length - 1, Math.floor(simTime) + 1);
+      updateHUD(Math.floor(simTime));
+    } else if (ev.code === "ArrowLeft" && precomp) {
+      playing = false;
+      playPauseBtn.innerHTML = "&#9654; Play";
+      playPauseBtn.classList.remove("primary");
+      simTime = Math.max(0, Math.floor(simTime) - 1);
+      updateHUD(Math.floor(simTime));
+    }
+  });
+
+  window.addEventListener("resize", resizeCanvas);
+
+  // =========================================================================
+  // 3. INTERACTIVE SVG SCALING CURVE EXPLORER
+  // =========================================================================
+  const scalingSvg = document.getElementById("scalingSvg");
+  const chartLegend = document.getElementById("chartLegend");
+  const chartTooltip = document.getElementById("chartTooltip");
+  const chartNote = document.getElementById("chartNote");
+  const chartWrap = document.getElementById("chartWrap");
+  let currentChartMode = "core";
+
+  function renderScalingChart() {
+    const modeObj = window.SWARM_SPACE_DATA[currentChartMode];
+    chartNote.innerHTML = modeObj.note;
+
+    // Render interactive legend pills
+    chartLegend.innerHTML = "";
+    modeObj.series.forEach((s) => {
+      const btn = document.createElement("button");
+      btn.className = "legend-toggle" + (s.visible ? "" : " off");
+      btn.innerHTML = `<span class="legend-swatch" style="background:${s.color};${s.dash ? "border-bottom:2px dashed " + s.color + ";background:transparent;height:0;" : ""}"></span>${escapeHtml(s.label)}`;
+      btn.addEventListener("click", () => {
+        s.visible = !s.visible;
+        renderScalingChart();
+      });
+      chartLegend.appendChild(btn);
+    });
+
+    const W = 920, H = 380;
+    const pad = { l: 58, r: 28, t: 22, b: 48 };
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+
+    const xForIdx = (i) => pad.l + (i / (SCALES.length - 1)) * plotW;
+    const yForVal = (v) => pad.t + plotH * (1 - v / 100);
+
+    let svg = "";
+
+    // Gridlines Y (0..100%)
+    for (let yv = 0; yv <= 100; yv += 20) {
+      const y = yForVal(yv);
+      svg += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="#1e2b4a" stroke-width="1"/>`;
+      svg += `<text x="${pad.l - 10}" y="${y + 4}" text-anchor="end" fill="#8b9bc0" font-size="11.5" font-family="ui-monospace,Menlo,monospace">${yv}%</text>`;
+    }
+
+    // Vertical guides & X-axis labels
+    SCALES.forEach((n, i) => {
+      const x = xForIdx(i);
+      svg += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H - pad.b}" stroke="#16213a" stroke-width="1"/>`;
+      svg += `<text x="${x}" y="${H - pad.b + 22}" text-anchor="middle" fill="#c7d2ec" font-size="12" font-weight="600" font-family="ui-monospace,Menlo,monospace">N=${n}</text>`;
+    });
+
+    // Axis titles
+    svg += `<text x="${pad.l + plotW / 2}" y="${H - 6}" text-anchor="middle" fill="#8b9bc0" font-size="11.5">Swarm Size (Concurrent Agents, Log-Spaced Scale Axis)</text>`;
+    svg += `<text transform="rotate(-90)" x="${-(pad.t + plotH / 2)}" y="16" text-anchor="middle" fill="#8b9bc0" font-size="11.5">Completion / Pass Rate (%)</text>`;
+
+    // Check if any visible series has at least one numeric point
+    const anyData = modeObj.series.some((s) => s.visible && s.values.some((v) => typeof v === "number"));
+
+    if (!anyData) {
+      svg += `<rect x="${pad.l + 80}" y="${pad.t + 100}" width="${plotW - 160}" height="96" rx="10" fill="rgba(13,20,36,0.9)" stroke="#354a7a" stroke-dasharray="5,4"/>`;
+      svg += `<text x="${pad.l + plotW / 2}" y="${pad.t + 142}" text-anchor="middle" fill="#e8eefc" font-size="14" font-weight="600">Awaiting Benchmark Trace / Evaluation Data</text>`;
+      svg += `<text x="${pad.l + plotW / 2}" y="${pad.t + 166}" text-anchor="middle" fill="#8b9bc0" font-size="12">Drop trace_N*.json files into ./traces/ or update SWARM_SPACE_DATA in index.html</text>`;
+    } else {
+      modeObj.series.forEach((s) => {
+        if (!s.visible) return;
+        const pts = [];
+        s.values.forEach((v, i) => {
+          if (typeof v === "number") pts.push({ i, v, x: xForIdx(i), y: yForVal(v) });
+        });
+        if (pts.length >= 2) {
+          const d = pts.map((p, k) => `${k === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+          svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2.2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+        pts.forEach((p) => {
+          svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${s.width > 2.8 ? 5 : 4}" fill="${s.color}" stroke="#070b14" stroke-width="1.6"/>`;
+        });
+      });
+    }
+
+    // Hover columns
+    const colW = plotW / (SCALES.length - 1);
+    SCALES.forEach((n, i) => {
+      const cx = xForIdx(i);
+      const rx = Math.max(pad.l, cx - colW * 0.5);
+      const rw = Math.min(W - pad.r - rx, (i === 0 || i === SCALES.length - 1) ? colW * 0.5 : colW);
+      svg += `<rect class="hover-col" data-idx="${i}" x="${rx}" y="${pad.t}" width="${rw}" height="${plotH}" fill="transparent" style="cursor:pointer;"/>`;
+    });
+
+    svg += `<line id="chartCrosshair" x1="0" y1="${pad.t}" x2="0" y2="${H - pad.b}" stroke="rgba(96,165,250,0.45)" stroke-width="1" stroke-dasharray="3,3" visibility="hidden"/>`;
+    scalingSvg.innerHTML = svg;
+
+    const crosshair = document.getElementById("chartCrosshair");
+    scalingSvg.querySelectorAll(".hover-col").forEach((rectEl) => {
+      rectEl.addEventListener("mouseenter", (ev) => {
+        const idx = Number(rectEl.dataset.idx);
+        const cx = xForIdx(idx);
+        crosshair.setAttribute("x1", cx);
+        crosshair.setAttribute("x2", cx);
+        crosshair.setAttribute("visibility", "visible");
+
+        let rows = `<div class="tt-head">Scale N = ${SCALES[idx]}</div>`;
+        let hasAny = false;
+        modeObj.series.forEach((s) => {
+          if (!s.visible) return;
+          const v = s.values[idx];
+          if (typeof v === "number") {
+            hasAny = true;
+            rows += `<div class="tt-row"><span style="color:${s.color};">${escapeHtml(s.label)}</span><strong>${v.toFixed(1)}%</strong></div>`;
+          }
+        });
+        if (!hasAny) {
+          rows += `<div class="tt-row" style="color:var(--muted);">No data recorded at N=${SCALES[idx]}</div>`;
+        }
+        chartTooltip.innerHTML = rows;
+        chartTooltip.style.display = "block";
+        positionChartTooltip(ev);
+      });
+      rectEl.addEventListener("mousemove", positionChartTooltip);
+    });
+
+    scalingSvg.onmouseleave = () => {
+      crosshair.setAttribute("visibility", "hidden");
+      chartTooltip.style.display = "none";
+    };
+  }
+
+  function positionChartTooltip(ev) {
+    const r = chartWrap.getBoundingClientRect();
+    const x = ev.clientX - r.left;
+    const y = ev.clientY - r.top;
+    const ttW = chartTooltip.offsetWidth || 220;
+    const left = x + ttW + 24 > r.width ? Math.max(8, x - ttW - 14) : x + 14;
+    chartTooltip.style.left = `${left}px`;
+    chartTooltip.style.top = `${Math.max(8, y - 20)}px`;
+  }
+
+  document.getElementById("chartModePills").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".pill-btn");
+    if (!btn) return;
+    currentChartMode = btn.dataset.mode;
+    document.querySelectorAll("#chartModePills .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    renderScalingChart();
+  });
+
+  // =========================================================================
+  // 4. SWARMCODEBENCH LIVE GENERATED CODE & UNIT-TEST INSPECTOR
+  // =========================================================================
+  const codeTabs = document.getElementById("codeTabs");
+  const codeMetaBar = document.getElementById("codeMetaBar");
+  const codeDisplay = document.getElementById("codeDisplay");
+  const codeSummaryPill = document.getElementById("codeSummaryPill");
+  const codeBenchScaleTag = document.getElementById("codeBenchScaleTag");
+  const copyCodeBtn = document.getElementById("copyCodeBtn");
+  let activeModuleCode = "";
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function highlightPython(code) {
+    const escaped = escapeHtml(code || "");
+    // Tokenize comments and strings first so keywords inside them are untouched
+    return escaped
+      .replace(/(#[^\n]*)|(&quot;&quot;&quot;[\s\S]*?&quot;&quot;&quot;|&quot;(?:\\.|[^&\\]|&(?!quot;))*?&quot;|'(?:\\.|[^'\\])*')/g, (m, com, str) => {
+        if (com) return `<span class="tok-com">${com}</span>`;
+        return `<span class="tok-str">${str}</span>`;
+      })
+      .replace(/(<span class="tok-(?:com|str)">[\s\S]*?<\/span>)|(\b(?:def|return|if|elif|else|for|in|while|try|except|import|from|as|class|with|not|and|or|True|False|None|continue|break|pass|raise|lambda|yield)\b)|(\b\d+(?:\.\d+)?\b)/g, (m, span, kw, num) => {
+        if (span) return span;
+        if (kw) return `<span class="tok-kw">${kw}</span>`;
+        if (num) return `<span class="tok-num">${num}</span>`;
+        return m;
+      });
+  }
+
+  function renderCodeInspector(trace) {
+    const mods = Array.isArray(trace.sample_modules) ? trace.sample_modules : [];
+    codeBenchScaleTag.textContent = trace._isFallback
+      ? `Offline Preview · N=${trace.N}`
+      : `Loaded from ./traces/trace_N${trace.N}.json`;
+
+    const passedCount = mods.filter((m) => m.passed).length;
+    codeSummaryPill.textContent = `${passedCount} / ${mods.length} PASS`;
+    codeSummaryPill.className = "status-pill " + (passedCount === mods.length && mods.length > 0 ? "live" : "fallback");
+
+    codeTabs.innerHTML = "";
+    if (mods.length === 0) {
+      codeMetaBar.innerHTML = `<span>No sample_modules in trace_N${trace.N}.json</span><span></span>`;
+      codeDisplay.textContent = "# No synthesized modules recorded in this trace.";
+      activeModuleCode = "";
+      return;
+    }
+
+    const selectModule = (idx) => {
+      const m = mods[idx];
+      codeTabs.querySelectorAll(".code-tab").forEach((b, i) => b.classList.toggle("active", i === idx));
+      const badge = m.passed
+        ? `<span class="pf-badge pass">PASS</span>`
+        : `<span class="pf-badge fail">FAIL</span>`;
+      codeMetaBar.innerHTML =
+        `<span>Agent: <strong style="color:#fff;">${escapeHtml(m.agent || "?")}</strong> &middot; Task: <strong style="color:var(--accent);">${escapeHtml(m.task_id || "?")}</strong> &middot; fn: <code>${escapeHtml(m.fn || "?")}</code></span>` +
+        `<span>${badge} ${escapeHtml(m.msg || "")}</span>`;
+      activeModuleCode = m.code || "";
+      codeDisplay.innerHTML = highlightPython(activeModuleCode);
+    };
+
+    mods.forEach((m, i) => {
+      const btn = document.createElement("button");
+      btn.className = "code-tab";
+      btn.innerHTML =
+        `<span>${escapeHtml(m.task_id || `M${i}`)} · ${escapeHtml(m.fn || "module")}</span>` +
+        `<span style="color:var(--muted);">${escapeHtml(m.agent || "")}</span>` +
+        `<span class="pf-badge ${m.passed ? "pass" : "fail"}">${m.passed ? "PASS" : "FAIL"}</span>`;
+      btn.addEventListener("click", () => selectModule(i));
+      codeTabs.appendChild(btn);
+    });
+
+    selectModule(0);
+  }
+
+  copyCodeBtn.addEventListener("click", async () => {
+    if (!activeModuleCode) return;
+    try {
+      await navigator.clipboard.writeText(activeModuleCode);
+      const prev = copyCodeBtn.textContent;
+      copyCodeBtn.textContent = "Copied!";
+      setTimeout(() => { copyCodeBtn.textContent = prev; }, 1200);
+    } catch (_e) {
+      copyCodeBtn.textContent = "Copy failed";
+      setTimeout(() => { copyCodeBtn.textContent = "Copy Python"; }, 1200);
+    }
+  });
+
+  // =========================================================================
+  // 5. BOOTSTRAP
+  // =========================================================================
+  renderScalingChart();
+  loadScale(64);
+  requestAnimationFrame(drawFrame);
+})();
+</script>
 </body>
 </html>

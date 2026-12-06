@@ -1,4 +1,5 @@
 model_name_or_path: /mnt/out/grpo/r2_kl08/merged
+attn_implementation: flash_attention_2
 dataset: data/env_grpo_train.jsonl  # Halo refuses dataset on the CLI; set it here
 environment_type: swarm_selforg
 # > env max_ticks (60): empty-turn / length-cutoff nudge turns do not advance the tick,
@@ -12,6 +13,7 @@ environment_kwargs:
   env_cfg: {max_ticks: 60, lease_ttl: 4, max_claims: 2}
   reward_cfg: {rule: "v2_local", v2_cap_cover_use_gated: true}
 rollout_thinking: true  # Qwen3-4B-Instruct-2507 is non-thinking (no <think> switch in chat_template)
+train_on_sampled_tokens: false  # Non-thinking 60-turn env: 1 row/trajectory instead of 60 rows/trajectory (~30x faster)
 rollout_temperature: 0.8
 rollout_max_tokens: 48
 rollout_max_episode_tokens: 24576  # 60-tick horizon (~2x 30-tick N=8 max ~10.9k tokens)
@@ -20,6 +22,7 @@ max_completion_length: 48
 num_generations: 8
 scale_rewards: batch
 drop_degenerate_groups: true
+use_chunked_grpo_logprobs: true
 beta: 0.05  # Halo environmental GRPO uses `beta` (offline GRPO uses `kl_beta`)
 per_device_train_batch_size: 2
 gradient_accumulation_steps: 8
