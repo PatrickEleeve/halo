@@ -751,6 +751,12 @@
         <span id="traceStatusPill" class="status-pill">Loading trace&hellip;</span>
       </div>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:12px; color:var(--muted); font-weight:600;">Layout:</span>
+        <div class="pill-group" id="layoutPills" role="tablist" aria-label="Topology layout selector">
+          <button class="pill-btn active" data-layout="ring">Ring</button>
+          <button class="pill-btn" data-layout="clusters">Clusters</button>
+          <button class="pill-btn" data-layout="grid">Grid</button>
+        </div>
         <span style="font-size:12px; color:var(--muted); font-weight:600;">Scale N:</span>
         <div class="pill-group" id="scalePills" role="tablist" aria-label="Swarm scale selector">
           <button class="pill-btn" data-n="8">8</button>
@@ -1347,6 +1353,7 @@ python3 projects/swarm-selforg/scripts/run_submission_eval.py \
 
   const traceCache = new Map();
   let currentN = 64;
+  let currentLayout = "ring"; // "ring" | "clusters" | "grid"
   let currentTrace = null;
   let playing = true;
   let speed = 1; // 1x, 2x, 4x
@@ -1432,12 +1439,56 @@ python3 projects/swarm-selforg/scripts/run_submission_eval.py \
 
   function computeScreenCoords(w, h) {
     if (!precomp) return;
+    const N = precomp.N;
     const cx = w * 0.5;
     const cy = h * 0.5;
+    const padX = Math.max(36, w * 0.08);
+    const padY = Math.max(46, h * 0.11);
+    screenCoords = new Array(N);
+
+    if (currentLayout === "grid") {
+      const usableW = Math.max(120, w - padX * 2);
+      const usableH = Math.max(120, h - padY * 2 - 18);
+      const cols = Math.max(2, Math.ceil(Math.sqrt(N * (usableW / usableH))));
+      const rows = Math.max(1, Math.ceil(N / cols));
+      const stepX = cols > 1 ? usableW / (cols - 1) : 0;
+      const stepY = rows > 1 ? usableH / (rows - 1) : 0;
+      for (let i = 0; i < N; i++) {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        screenCoords[i] = [padX + c * stepX, padY + r * stepY];
+      }
+      return;
+    }
+
+    if (currentLayout === "clusters") {
+      const kSvc = Math.max(2, Math.min(N, (currentTrace && currentTrace.n_services > 1) ? currentTrace.n_services : Math.min(8, Math.max(2, Math.round(N / 8)))));
+      const usableW = Math.max(140, w - padX * 2);
+      const usableH = Math.max(140, h - padY * 2 - 18);
+      const cCols = Math.max(2, Math.ceil(Math.sqrt(kSvc * (usableW / usableH))));
+      const cRows = Math.max(1, Math.ceil(kSvc / cCols));
+      const cellW = usableW / cCols;
+      const cellH = usableH / cRows;
+      const clusterR = Math.min(cellW, cellH) * 0.34;
+      const perCluster = Math.ceil(N / kSvc);
+      for (let i = 0; i < N; i++) {
+        const cid = Math.min(kSvc - 1, Math.floor(i / perCluster));
+        const localIdx = i - cid * perCluster;
+        const localCount = Math.min(perCluster, N - cid * perCluster);
+        const cr = Math.floor(cid / cCols);
+        const cc = cid % cCols;
+        const ccx = padX + (cc + 0.5) * cellW;
+        const ccy = padY + (cr + 0.5) * cellH;
+        const ang = (2 * Math.PI * localIdx) / Math.max(1, localCount) - Math.PI * 0.5;
+        const rJitter = localCount > 12 ? (localIdx % 2 === 0 ? clusterR : clusterR * 0.62) : clusterR;
+        screenCoords[i] = [ccx + Math.cos(ang) * rJitter, ccy + Math.sin(ang) * rJitter];
+      }
+      return;
+    }
+
     const radius = Math.min(w, h) * 0.44;
     const nc = precomp.normCoords;
-    screenCoords = new Array(precomp.N);
-    for (let i = 0; i < precomp.N; i++) {
+    for (let i = 0; i < N; i++) {
       screenCoords[i] = [cx + nc[i][0] * radius, cy + nc[i][1] * radius];
     }
   }
@@ -1497,18 +1548,44 @@ python3 projects/swarm-selforg/scripts/run_submission_eval.py \
 
     ctx.clearRect(0, 0, w, h);
 
-    // Subtle concentric guide rings
+    // Subtle layout guides
     ctx.save();
-    ctx.strokeStyle = "rgba(96, 165, 250, 0.06)";
-    ctx.lineWidth = 1;
-    const baseR = Math.min(w, h) * 0.44;
-    ctx.beginPath();
-    ctx.arc(cx, cy, baseR * 0.85, 0, Math.PI * 2);
-    ctx.stroke();
-    if (N >= 256) {
+    if (currentLayout === "ring") {
+      ctx.strokeStyle = "rgba(96, 165, 250, 0.06)";
+      ctx.lineWidth = 1;
+      const baseR = Math.min(w, h) * 0.44;
       ctx.beginPath();
-      ctx.arc(cx, cy, baseR * 0.48, 0, Math.PI * 2);
+      ctx.arc(cx, cy, baseR * 0.85, 0, Math.PI * 2);
       ctx.stroke();
+      if (N >= 256) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, baseR * 0.48, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (currentLayout === "clusters") {
+      const padX = Math.max(36, w * 0.08);
+      const padY = Math.max(46, h * 0.11);
+      const kSvc = Math.max(2, Math.min(N, (currentTrace && currentTrace.n_services > 1) ? currentTrace.n_services : Math.min(8, Math.max(2, Math.round(N / 8)))));
+      const usableW = Math.max(140, w - padX * 2);
+      const usableH = Math.max(140, h - padY * 2 - 18);
+      const cCols = Math.max(2, Math.ceil(Math.sqrt(kSvc * (usableW / usableH))));
+      const cRows = Math.max(1, Math.ceil(kSvc / cCols));
+      const cellW = usableW / cCols;
+      const cellH = usableH / cRows;
+      const haloR = Math.min(cellW, cellH) * 0.40;
+      ctx.strokeStyle = "rgba(96, 165, 250, 0.09)";
+      ctx.fillStyle = "rgba(96, 165, 250, 0.025)";
+      ctx.lineWidth = 1;
+      for (let cid = 0; cid < kSvc; cid++) {
+        const cr = Math.floor(cid / cCols);
+        const cc = cid % cCols;
+        const ccx = padX + (cc + 0.5) * cellW;
+        const ccy = padY + (cr + 0.5) * cellH;
+        ctx.beginPath();
+        ctx.arc(ccx, ccy, haloR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
     }
     ctx.restore();
 
@@ -1747,6 +1824,14 @@ python3 projects/swarm-selforg/scripts/run_submission_eval.py \
     const btn = ev.target.closest(".pill-btn");
     if (!btn) return;
     loadScale(Number(btn.dataset.n));
+  });
+
+  document.getElementById("layoutPills").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".pill-btn");
+    if (!btn || !btn.dataset.layout) return;
+    currentLayout = btn.dataset.layout;
+    document.querySelectorAll("#layoutPills .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    resizeCanvas();
   });
 
   playPauseBtn.addEventListener("click", () => {
