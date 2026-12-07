@@ -1027,7 +1027,40 @@
     </table>
   </div>
 
-  <h3>3.5 Related Work</h3>
+  <h3>3.5 Cross-Domain <code>N = 1,024</code> Generalization Across 5 Real Software Engineering Domains (1,920 Live Modules)</h3>
+  <p>
+    To verify cross-domain generalization at extreme scale, we evaluated <strong>Base <code>Qwen3-4B</code> vs. Champion <code>r4_online</code></strong> across <strong>5 distinct real-world Python domains</strong> at <code>N = 1,024</code> agents (384 dependent modules per domain = <strong>1,920 real modules per model</strong>, 12.5% scarce <code>s2</code> capability, 5% crashes, isolated live unit-test execution):
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Software Domain (<code>N = 1,024</code>, 384 modules each)</th>
+          <th>Base DAG%</th>
+          <th>Base Live Tests%</th>
+          <th><code>r4_online</code> DAG%</th>
+          <th><code>r4_online</code> Live Tests%</th>
+          <th>Grants</th>
+          <th>Reclaims</th>
+          <th>Parse Err</th>
+          <th>Ticks</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>ETL</strong> &mdash; Analytics CSV Pipeline</td><td class="num">3.91%</td><td class="num">0.78% (3/384)</td><td class="hi num">100.00%</td><td class="hi num">83.33% (320/384)</td><td class="num">565</td><td class="num">23</td><td class="num">0.00%</td><td class="num">32</td></tr>
+        <tr><td><strong>Graph</strong> &mdash; Dijkstra &amp; Kahn Topo Engine</td><td class="num">7.03%</td><td class="num">2.86% (11/384)</td><td class="hi num">100.00%</td><td class="hi num">79.69% (306/384)</td><td class="num">526</td><td class="num">20</td><td class="num">0.00%</td><td class="num">28</td></tr>
+        <tr><td><strong>SQL</strong> &mdash; In-Memory Relational Query Engine</td><td class="num">4.69%</td><td class="num">4.69% (18/384)</td><td class="hi num">100.00%</td><td class="hi num">94.01% (361/384)</td><td class="num">512</td><td class="num">17</td><td class="num">0.00%</td><td class="num">25</td></tr>
+        <tr><td><strong>Ledger</strong> &mdash; Double-Entry Financial &amp; Risk Audit</td><td class="num">5.99%</td><td class="num">5.99% (23/384)</td><td class="hi num">100.00%</td><td class="hi num">98.18% (377/384)</td><td class="num">565</td><td class="num">28</td><td class="num">0.00%</td><td class="num">36</td></tr>
+        <tr><td><strong>Search</strong> &mdash; Inverted Index &amp; TF-IDF Ranking</td><td class="num">6.25%</td><td class="num">6.25% (24/384)</td><td class="hi num">100.00%</td><td class="hi num">100.00% (384/384)</td><td class="num">584</td><td class="num">22</td><td class="num">0.00%</td><td class="num">34</td></tr>
+        <tr><td><strong>5-Domain Total (1,920 Real Python Modules)</strong></td><td class="num"><strong>5.57%</strong></td><td class="num"><strong>4.11% (79/1,920)</strong></td><td class="hi num">100.00%</td><td class="hi num">91.04% (1,748/1,920, 22.1&times;)</td><td class="num"><strong>2,752</strong></td><td class="num"><strong>110</strong></td><td class="num"><strong>0.00%</strong></td><td class="num"><strong>31.0</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">
+    <strong>Benchmark Scope &amp; Honesty Note:</strong> <code>SwarmCodeBench</code> uses a lighter parallel microservice density (384 modules / 1,024 agents = 0.375 tasks/agent across 64 independent 6-module DAGs) than our high-contention core benchmark (3,072 coupled tasks / 1,024 agents = 3.0 tasks/agent, where <code>r4_online</code> scores 40.48% vs. <code>backoff</code> 30.7% and <code>central-greedy</code> 3.3%). Its role is therefore not to replace the high-contention heuristic/centralized comparisons above, but to verify end-to-end dual-plane utility&mdash;showing that the same post-trained 4B weights transfer zero-shot to 5 unseen real-world coding domains with 0.00% format leakage while executing 2,752 peer <code>grant</code>s and 110 crash <code>reclaim</code>s. (Base <code>Qwen3-4B</code> achieves high conditional pass rates on the few modules it reaches&mdash;e.g., 24/24 on <code>search</code>&mdash;confirming its bottleneck is the un-trained control plane, not Python syntax.)
+  </div>
+
+  <h3>3.6 Related Work</h3>
   <ul>
     <li><strong>Inference-Only Orchestration (OpenAI Swarm, LangGraph Swarm, SwarmSys):</strong> Rely on prompted handoff routers or global state graphs with un-tuned frontier models; we instead post-train a single 4B weight for strictly local O(d) zero-broadcast coordination that scales zero-shot to 1,024 concurrent agents.</li>
     <li><strong>Decentralized Blackboard &amp; Queue Architectures (AgentNet, DeLM):</strong> Coordinate peers via shared global blackboards or message queues; our protocol eliminates broadcast entirely, coupling dynamic peer-mesh formation with atomic capability lending (<code>grant</code>/<code>revoke</code>) and crash lease recovery (<code>reclaim</code>).</li>

@@ -23,6 +23,7 @@ Headline metric: **61.87%** vs **4.75%** base `Qwen/Qwen3-4B-Instruct-2507` (**+
 - `train_fam N=1024` (3 unseen eps, `701000..701002`, 16× unseen scale): **40.48%** (+3.18 pp over `r3_selfplay`, 3/3 wins vs `backoff` 30.7%, `greedy` 20.4%, and budgeted `central-greedy` 3.3% [12.3×]; `central-unbounded` upper bound 88.2%; 0.0033% parse errors across 184,320 actions)
 - `held_out N=32` & `N=64` (unseen topologies): **41.67%** & **35.85%** (both beating decentralized `backoff` and `greedy`, 0.000% parse errors)
 - `SwarmCodeBench N=8..1024` (real-task dual-plane Python coding, `r4_online` vs base): **100.0% DAG** across all 7 scales; at `N=1,024` (384 modules): **81.25% (312/384) live unit tests passed vs 2.60% (10/384) base** (31.3×) in **29 ticks** (17% faster than `r3`'s 35 ticks), 517 peer grants, 17 crash reclaims, 0.00% parse errors
+- `SwarmCodeBench 5-Domain N=1,024` (1,920 real Python modules across ETL, Graph, SQL, Financial Ledger, Full-Text Search): **`r4_online` achieves 100.0% DAG (1,920/1,920) and 91.04% live unit tests (1,748/1,920; 22.1× Base's 4.11% = 79/1,920)** with 2,752 peer grants, 110 crash reclaims, 0.00% parse errors, and 31.0 avg ticks (including **100.0% = 384/384** on Search and **98.18% = 377/384** on Financial Ledger)
 - `GSM8K` (100 test, no `Action:` prefill): **93.0% -> 94.0%** (+1.0 pp, 0.0% leak) | `HumanEval` (164 Python `pass@1`): **86.6% -> 85.37%** (-1.23 pp, +1.27 pp recovery over `r3`, 0.0% leak)
 
 ## How to reproduce

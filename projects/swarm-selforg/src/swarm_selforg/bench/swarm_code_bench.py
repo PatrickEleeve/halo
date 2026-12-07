@@ -389,9 +389,490 @@ def _make_graph_service(svc: int, tid_base: int) -> list[CodeTaskSpec]:
     ]
 
 
-def build_swarm_code_scenario(n_agents: int, seed: int = 950_000, p_crash: float = 0.05) -> tuple[Scenario, dict[str, CodeTaskSpec]]:
+def _make_sql_service(svc: int, tid_base: int) -> list[CodeTaskSpec]:
+    """6-module in-memory relational SQL query engine microservice."""
+    p = f"q{svc}_"
+    t0, t1, t2, t3, t4, t5 = [f"T{tid_base + i:03d}" for i in range(6)]
+    return [
+        CodeTaskSpec(
+            task_id=t0,
+            service_idx=svc,
+            domain="sql",
+            fn_name=f"{p}tokenize",
+            skill="s0",
+            deps=(),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}tokenize(query: str) -> list[str]`.\n"
+                "Split a simple SQL query string on whitespace, stripping trailing commas from column tokens.\n"
+                "Example: `'SELECT id, name WHERE score >= 80'` -> `['SELECT', 'id', 'name', 'WHERE', 'score', '>=', '80']`."
+            ),
+            test_code=(
+                f"toks = {p}tokenize('SELECT id, name WHERE score >= 80')\n"
+                "assert toks == ['SELECT', 'id', 'name', 'WHERE', 'score', '>=', '80']"
+            ),
+            ref_code=(
+                f"def {p}tokenize(query: str) -> list[str]:\n"
+                "    return [t.rstrip(',') for t in query.split() if t.rstrip(',')]\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t1,
+            service_idx=svc,
+            domain="sql",
+            fn_name=f"{p}parse_query",
+            skill="s0",
+            deps=(t0,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}parse_query(tokens: list[str]) -> dict`.\n"
+                "Parse tokens of the form `SELECT <cols...> [WHERE <col> <op> <val>] [ORDER <col> ASC|DESC]`.\n"
+                "Return `{'cols': list[str], 'where': tuple[str, str, str] | None, 'order': tuple[str, bool] | None}`\n"
+                "where `order[1]` is `True` if `'DESC'` else `False`."
+            ),
+            test_code=(
+                f"ast = {p}parse_query(['SELECT', 'id', 'score', 'WHERE', 'score', '>=', '80', 'ORDER', 'score', 'DESC'])\n"
+                "assert ast['cols'] == ['id', 'score'] and ast['where'] == ('score', '>=', '80') and ast['order'] == ('score', True)"
+            ),
+            ref_code=(
+                f"def {p}parse_query(tokens: list[str]) -> dict:\n"
+                "    i = 1\n"
+                "    cols = []\n"
+                "    while i < len(tokens) and tokens[i] not in ('WHERE', 'ORDER'):\n"
+                "        cols.append(tokens[i])\n"
+                "        i += 1\n"
+                "    where = None\n"
+                "    if i < len(tokens) and tokens[i] == 'WHERE':\n"
+                "        where = (tokens[i + 1], tokens[i + 2], tokens[i + 3])\n"
+                "        i += 4\n"
+                "    order = None\n"
+                "    if i < len(tokens) and tokens[i] == 'ORDER':\n"
+                "        order = (tokens[i + 1], tokens[i + 2].upper() == 'DESC')\n"
+                "    return {'cols': cols, 'where': where, 'order': order}\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t2,
+            service_idx=svc,
+            domain="sql",
+            fn_name=f"{p}filter_where",
+            skill="s1",
+            deps=(t1,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}filter_where(rows: list[dict], where: tuple[str, str, str] | None) -> list[dict]`.\n"
+                "If `where` is None return `list(rows)`. Otherwise `col, op, raw_val = where`.\n"
+                "Support `op` in `('==', '!=', '>=', '<=', '>', '<')`; compare numerically as float if `row[col]` is int/float, else as str."
+            ),
+            test_code=(
+                f"out = {p}filter_where([{{'id': '1', 'score': 90}}, {{'id': '2', 'score': 70}}], ('score', '>=', '80'))\n"
+                "assert len(out) == 1 and out[0]['id'] == '1'"
+            ),
+            ref_code=(
+                f"def {p}filter_where(rows: list[dict], where: tuple[str, str, str] | None) -> list[dict]:\n"
+                "    if not where:\n"
+                "        return list(rows)\n"
+                "    col, op, raw = where\n"
+                "    out = []\n"
+                "    for r in rows:\n"
+                "        lv = r[col]\n"
+                "        rv = float(raw) if isinstance(lv, (int, float)) else str(raw)\n"
+                "        if (op == '==' and lv == rv) or (op == '!=' and lv != rv) or (op == '>=' and lv >= rv) or (op == '<=' and lv <= rv) or (op == '>' and lv > rv) or (op == '<' and lv < rv):\n"
+                "            out.append(r)\n"
+                "    return out\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t3,
+            service_idx=svc,
+            domain="sql",
+            fn_name=f"{p}sort_rows",
+            skill="s1",
+            deps=(t1,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}sort_rows(rows: list[dict], order: tuple[str, bool] | None) -> list[dict]`.\n"
+                "If `order` is None return `list(rows)`. Otherwise sort by `row[order[0]]` with `reverse=order[1]`."
+            ),
+            test_code=(
+                f"out = {p}sort_rows([{{'id': 'a', 'v': 10}}, {{'id': 'b', 'v': 30}}], ('v', True))\n"
+                "assert [r['id'] for r in out] == ['b', 'a']"
+            ),
+            ref_code=(
+                f"def {p}sort_rows(rows: list[dict], order: tuple[str, bool] | None) -> list[dict]:\n"
+                "    if not order:\n"
+                "        return list(rows)\n"
+                "    col, desc = order\n"
+                "    return sorted(rows, key=lambda r: r[col], reverse=desc)\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t4,
+            service_idx=svc,
+            domain="sql",
+            fn_name=f"{p}project_cols",
+            skill="s2",
+            deps=(t2, t3),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}project_cols(rows: list[dict], cols: list[str]) -> list[dict]`.\n"
+                "Return new dicts keeping only keys listed in `cols` (if `cols == ['*']`, return shallow copies of all keys)."
+            ),
+            test_code=(
+                f"out = {p}project_cols([{{'id': '1', 'name': 'x', 'score': 90}}], ['id', 'score'])\n"
+                "assert out == [{'id': '1', 'score': 90}]"
+            ),
+            ref_code=(
+                f"def {p}project_cols(rows: list[dict], cols: list[str]) -> list[dict]:\n"
+                "    if cols == ['*']:\n"
+                "        return [dict(r) for r in rows]\n"
+                "    return [{c: r[c] for c in cols} for r in rows]\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t5,
+            service_idx=svc,
+            domain="sql",
+            fn_name=f"{p}execute_query",
+            skill="s2",
+            deps=(t4,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}execute_query(rows: list[dict], query: str) -> list[dict]` calling\n"
+                f"`{p}tokenize`, `{p}parse_query`, `{p}filter_where`, `{p}sort_rows`, and `{p}project_cols`."
+            ),
+            test_code=(
+                f"res = {p}execute_query([{{'id': 'a', 'score': 70}}, {{'id': 'b', 'score': 95}}, {{'id': 'c', 'score': 85}}], 'SELECT id, score WHERE score >= 80 ORDER score DESC')\n"
+                "assert res == [{'id': 'b', 'score': 95}, {'id': 'c', 'score': 85}]"
+            ),
+            ref_code=(
+                f"def {p}execute_query(rows: list[dict], query: str) -> list[dict]:\n"
+                f"    ast = {p}parse_query({p}tokenize(query))\n"
+                f"    filtered = {p}filter_where(rows, ast['where'])\n"
+                f"    ordered = {p}sort_rows(filtered, ast['order'])\n"
+                f"    return {p}project_cols(ordered, ast['cols'])\n"
+            ),
+        ),
+    ]
+
+
+def _make_ledger_service(svc: int, tid_base: int) -> list[CodeTaskSpec]:
+    """6-module double-entry financial ledger & risk audit microservice."""
+    p = f"l{svc}_"
+    limit_amt = float((svc % 4) * 500 + 1000)  # 1000, 1500, 2000, 2500
+    t0, t1, t2, t3, t4, t5 = [f"T{tid_base + i:03d}" for i in range(6)]
+    return [
+        CodeTaskSpec(
+            task_id=t0,
+            service_idx=svc,
+            domain="ledger",
+            fn_name=f"{p}parse_entries",
+            skill="s0",
+            deps=(),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}parse_entries(lines: list[str]) -> list[dict]`.\n"
+                "Each non-empty line has `'txn_id|debit_acct|credit_acct|amount'`.\n"
+                "Return list of dicts `{'id': str, 'debit': str, 'credit': str, 'amount': float}` (skip blank lines)."
+            ),
+            test_code=(
+                f"es = {p}parse_entries(['t1|cash|rev|250.5', '', 't2|exp|cash|50'])\n"
+                "assert len(es) == 2 and es[0]['debit'] == 'cash' and abs(es[0]['amount'] - 250.5) < 1e-6"
+            ),
+            ref_code=(
+                f"def {p}parse_entries(lines: list[str]) -> list[dict]:\n"
+                "    out = []\n"
+                "    for ln in lines:\n"
+                "        if not ln.strip():\n"
+                "            continue\n"
+                "        tid, d, c, amt = [x.strip() for x in ln.split('|')]\n"
+                "        out.append({'id': tid, 'debit': d, 'credit': c, 'amount': float(amt)})\n"
+                "    return out\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t1,
+            service_idx=svc,
+            domain="ledger",
+            fn_name=f"{p}validate_entries",
+            skill="s0",
+            deps=(t0,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}validate_entries(entries: list[dict]) -> list[dict]`.\n"
+                "Keep only entries where `amount > 0` and `debit != credit`."
+            ),
+            test_code=(
+                f"v = {p}validate_entries([{{'id': '1', 'debit': 'a', 'credit': 'b', 'amount': 10.0}}, {{'id': '2', 'debit': 'a', 'credit': 'a', 'amount': 5.0}}, {{'id': '3', 'debit': 'a', 'credit': 'b', 'amount': -1.0}}])\n"
+                "assert len(v) == 1 and v[0]['id'] == '1'"
+            ),
+            ref_code=(
+                f"def {p}validate_entries(entries: list[dict]) -> list[dict]:\n"
+                "    return [e for e in entries if e['amount'] > 0 and e['debit'] != e['credit']]\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t2,
+            service_idx=svc,
+            domain="ledger",
+            fn_name=f"{p}account_balances",
+            skill="s1",
+            deps=(t1,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}account_balances(entries: list[dict]) -> dict[str, float]`.\n"
+                "For each entry, add `amount` to `debit` account and subtract `amount` from `credit` account."
+            ),
+            test_code=(
+                f"b = {p}account_balances([{{'id': '1', 'debit': 'cash', 'credit': 'rev', 'amount': 100.0}}])\n"
+                "assert abs(b['cash'] - 100.0) < 1e-6 and abs(b['rev'] + 100.0) < 1e-6"
+            ),
+            ref_code=(
+                f"def {p}account_balances(entries: list[dict]) -> dict[str, float]:\n"
+                "    bal: dict[str, float] = {}\n"
+                "    for e in entries:\n"
+                "        bal[e['debit']] = bal.get(e['debit'], 0.0) + e['amount']\n"
+                "        bal[e['credit']] = bal.get(e['credit'], 0.0) - e['amount']\n"
+                "    return bal\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t3,
+            service_idx=svc,
+            domain="ledger",
+            fn_name=f"{p}flag_large_txns",
+            skill="s1",
+            deps=(t1,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}flag_large_txns(entries: list[dict], threshold: float = {limit_amt}) -> list[str]`.\n"
+                "Return sorted list of `'id'` for entries with `amount >= threshold`."
+            ),
+            test_code=(
+                f"fl = {p}flag_large_txns([{{'id': 'b', 'debit': 'x', 'credit': 'y', 'amount': {limit_amt + 100}}}, {{'id': 'a', 'debit': 'x', 'credit': 'y', 'amount': 10.0}}])\n"
+                "assert fl == ['b']"
+            ),
+            ref_code=(
+                f"def {p}flag_large_txns(entries: list[dict], threshold: float = {limit_amt}) -> list[str]:\n"
+                "    return sorted(e['id'] for e in entries if e['amount'] >= threshold)\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t4,
+            service_idx=svc,
+            domain="ledger",
+            fn_name=f"{p}is_balanced",
+            skill="s2",
+            deps=(t2, t3),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}is_balanced(balances: dict[str, float]) -> bool`.\n"
+                "Return `True` if `abs(sum(balances.values())) < 1e-6` else `False`."
+            ),
+            test_code=(
+                f"assert {p}is_balanced({{'cash': 50.0, 'rev': -50.0}}) is True and {p}is_balanced({{'cash': 50.0}}) is False"
+            ),
+            ref_code=(
+                f"def {p}is_balanced(balances: dict[str, float]) -> bool:\n"
+                "    return abs(sum(balances.values())) < 1e-6\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t5,
+            service_idx=svc,
+            domain="ledger",
+            fn_name=f"{p}run_ledger_audit",
+            skill="s2",
+            deps=(t4,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}run_ledger_audit(lines: list[str]) -> dict` calling\n"
+                f"`{p}parse_entries`, `{p}validate_entries`, `{p}account_balances`, `{p}flag_large_txns`, and `{p}is_balanced`.\n"
+                "Return `{'balances': ..., 'flagged': ..., 'balanced': ...}`."
+            ),
+            test_code=(
+                f"res = {p}run_ledger_audit(['t1|cash|rev|{limit_amt + 200}', 't2|exp|cash|50', 'bad|cash|cash|10'])\n"
+                f"assert res['balanced'] is True and res['flagged'] == ['t1'] and abs(res['balances']['cash'] - ({limit_amt + 150})) < 1e-6"
+            ),
+            ref_code=(
+                f"def {p}run_ledger_audit(lines: list[str]) -> dict:\n"
+                f"    valid = {p}validate_entries({p}parse_entries(lines))\n"
+                f"    bal = {p}account_balances(valid)\n"
+                f"    flagged = {p}flag_large_txns(valid)\n"
+                f"    return {{'balances': bal, 'flagged': flagged, 'balanced': {p}is_balanced(bal)}}\n"
+            ),
+        ),
+    ]
+
+
+def _make_search_service(svc: int, tid_base: int) -> list[CodeTaskSpec]:
+    """6-module inverted full-text search & TF-IDF ranking microservice."""
+    p = f"f{svc}_"
+    t0, t1, t2, t3, t4, t5 = [f"T{tid_base + i:03d}" for i in range(6)]
+    return [
+        CodeTaskSpec(
+            task_id=t0,
+            service_idx=svc,
+            domain="search",
+            fn_name=f"{p}tokenize_text",
+            skill="s0",
+            deps=(),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}tokenize_text(text: str) -> list[str]`.\n"
+                "Lowercase `text` and extract alphanumeric word tokens (`re.findall(r'[a-z0-9]+', text.lower())`)."
+            ),
+            test_code=(
+                f"assert {p}tokenize_text('Hello, World 42!') == ['hello', 'world', '42']"
+            ),
+            ref_code=(
+                "import re\n"
+                f"def {p}tokenize_text(text: str) -> list[str]:\n"
+                "    return re.findall(r'[a-z0-9]+', text.lower())\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t1,
+            service_idx=svc,
+            domain="search",
+            fn_name=f"{p}build_index",
+            skill="s0",
+            deps=(t0,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}build_index(docs: dict[str, str]) -> dict[str, dict[str, int]]`.\n"
+                f"Using `{p}tokenize_text`, build an inverted index mapping `term -> {{doc_id: term_freq}}`."
+            ),
+            test_code=(
+                f"idx = {p}build_index({{'d1': 'cat dog cat', 'd2': 'dog bird'}})\n"
+                "assert idx['cat'] == {'d1': 2} and idx['dog'] == {'d1': 1, 'd2': 1}"
+            ),
+            ref_code=(
+                f"def {p}build_index(docs: dict[str, str]) -> dict[str, dict[str, int]]:\n"
+                "    inv: dict[str, dict[str, int]] = {}\n"
+                "    for did, txt in docs.items():\n"
+                f"        for tok in {p}tokenize_text(txt):\n"
+                "            inv.setdefault(tok, {})[did] = inv.setdefault(tok, {}).get(did, 0) + 1\n"
+                "    return inv\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t2,
+            service_idx=svc,
+            domain="search",
+            fn_name=f"{p}compute_idf",
+            skill="s1",
+            deps=(t1,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}compute_idf(inv: dict[str, dict[str, int]], n_docs: int) -> dict[str, float]`.\n"
+                "Compute smoothed IDF for each term: `math.log((n_docs + 1) / (len(postings) + 1)) + 1.0`."
+            ),
+            test_code=(
+                f"idf = {p}compute_idf({{'rare': {{'d1': 1}}, 'common': {{'d1': 1, 'd2': 1}}}}, 2)\n"
+                "assert idf['rare'] > idf['common'] > 0.0"
+            ),
+            ref_code=(
+                "import math\n"
+                f"def {p}compute_idf(inv: dict[str, dict[str, int]], n_docs: int) -> dict[str, float]:\n"
+                "    return {t: math.log((n_docs + 1.0) / (len(p) + 1.0)) + 1.0 for t, p in inv.items()}\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t3,
+            service_idx=svc,
+            domain="search",
+            fn_name=f"{p}score_query",
+            skill="s1",
+            deps=(t1,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}score_query(query_terms: list[str], inv: dict[str, dict[str, int]], idf: dict[str, float]) -> dict[str, float]`.\n"
+                "For each term in `query_terms` present in `inv`, accumulate `tf * idf[term]` for each matching `doc_id`."
+            ),
+            test_code=(
+                f"sc = {p}score_query(['cat', 'dog'], {{'cat': {{'d1': 2}}, 'dog': {{'d1': 1, 'd2': 1}}}}, {{'cat': 1.5, 'dog': 1.0}})\n"
+                "assert abs(sc['d1'] - 4.0) < 1e-6 and abs(sc['d2'] - 1.0) < 1e-6"
+            ),
+            ref_code=(
+                f"def {p}score_query(query_terms: list[str], inv: dict[str, dict[str, int]], idf: dict[str, float]) -> dict[str, float]:\n"
+                "    scores: dict[str, float] = {}\n"
+                "    for t in query_terms:\n"
+                "        if t in inv:\n"
+                "            w = idf.get(t, 1.0)\n"
+                "            for did, tf in inv[t].items():\n"
+                "                scores[did] = scores.get(did, 0.0) + tf * w\n"
+                "    return scores\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t4,
+            service_idx=svc,
+            domain="search",
+            fn_name=f"{p}rank_top_k",
+            skill="s2",
+            deps=(t2, t3),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}rank_top_k(scores: dict[str, float], k: int) -> list[tuple[str, float]]`.\n"
+                "Return top `k` `(doc_id, score)` tuples sorted by `score` descending, breaking ties by `doc_id` ascending."
+            ),
+            test_code=(
+                f"rk = {p}rank_top_k({{'d2': 2.0, 'd1': 2.0, 'd3': 0.5}}, 2)\n"
+                "assert [d for d, _ in rk] == ['d1', 'd2']"
+            ),
+            ref_code=(
+                f"def {p}rank_top_k(scores: dict[str, float], k: int) -> list[tuple[str, float]]:\n"
+                "    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[: max(0, k)]\n"
+            ),
+        ),
+        CodeTaskSpec(
+            task_id=t5,
+            service_idx=svc,
+            domain="search",
+            fn_name=f"{p}search_corpus",
+            skill="s2",
+            deps=(t4,),
+            duration=2,
+            prompt=(
+                f"Write a Python function `{p}search_corpus(docs: dict[str, str], query: str, k: int = 2) -> list[tuple[str, float]]` calling\n"
+                f"`{p}tokenize_text`, `{p}build_index`, `{p}compute_idf`, `{p}score_query`, and `{p}rank_top_k`."
+            ),
+            test_code=(
+                f"res = {p}search_corpus({{'d1': 'swarm agent mesh', 'd2': 'agent agent swarm', 'd3': 'unrelated text'}}, 'agent swarm', k=2)\n"
+                "assert len(res) == 2 and res[0][0] == 'd2' and res[1][0] == 'd1'"
+            ),
+            ref_code=(
+                f"def {p}search_corpus(docs: dict[str, str], query: str, k: int = 2) -> list[tuple[str, float]]:\n"
+                f"    inv = {p}build_index(docs)\n"
+                f"    idf = {p}compute_idf(inv, len(docs))\n"
+                f"    scores = {p}score_query({p}tokenize_text(query), inv, idf)\n"
+                f"    return {p}rank_top_k(scores, k)\n"
+            ),
+        ),
+    ]
+
+
+DOMAIN_BUILDERS = {
+    "etl": _make_etl_service,
+    "graph": _make_graph_service,
+    "sql": _make_sql_service,
+    "ledger": _make_ledger_service,
+    "search": _make_search_service,
+}
+ALL_DOMAINS = ("etl", "graph", "sql", "ledger", "search")
+
+
+def build_swarm_code_scenario(
+    n_agents: int,
+    seed: int = 950_000,
+    p_crash: float = 0.05,
+    domain: str = "mixed",
+) -> tuple[Scenario, dict[str, CodeTaskSpec]]:
     """Build a deterministic SwarmCodeBench Scenario + real Python task specs for scale N.
 
+    `domain` may be `"mixed"` (original alternating ETL/Graph suite), `"all"` (cycles all 5 domains),
+    or a single domain in `("etl", "graph", "sql", "ledger", "search")`.
     Deliberately makes `s2` (integration/finalization skill) scarce (held by only ~12.5% of agents)
     so agents must coordinate via peer `grant` and recover from 5% crashes via `reclaim`.
     """
@@ -401,7 +882,14 @@ def build_swarm_code_scenario(n_agents: int, seed: int = 950_000, p_crash: float
 
     for svc in range(n_services):
         tid_base = svc * 6
-        svc_specs = _make_etl_service(svc, tid_base) if (svc % 2 == 0) else _make_graph_service(svc, tid_base)
+        if domain == "mixed":
+            svc_specs = _make_etl_service(svc, tid_base) if (svc % 2 == 0) else _make_graph_service(svc, tid_base)
+        elif domain == "all":
+            svc_specs = DOMAIN_BUILDERS[ALL_DOMAINS[svc % len(ALL_DOMAINS)]](svc, tid_base)
+        elif domain in DOMAIN_BUILDERS:
+            svc_specs = DOMAIN_BUILDERS[domain](svc, tid_base)
+        else:
+            raise ValueError(f"Unknown SwarmCodeBench domain: {domain}")
         for sp in svc_specs:
             specs[sp.task_id] = sp
             tasks[sp.task_id] = Task(

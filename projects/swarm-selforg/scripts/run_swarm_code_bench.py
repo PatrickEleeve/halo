@@ -99,6 +99,7 @@ def run_scale_episode(
     p_crash: float = 0.05,
     max_ticks: int = 60,
     record_trace: bool = False,
+    domain: str = "mixed",
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     """Run one SwarmCodeBench episode at scale `n_agents` and optionally return its visualization trace."""
     t0 = time.time()
@@ -112,7 +113,7 @@ def run_scale_episode(
         sp_ctrl = SamplingParams(n=1, temperature=0.0, max_tokens=24, stop=["\n"])
         sp_exec = SamplingParams(n=1, temperature=0.0, max_tokens=384)
 
-    scenario, specs = build_swarm_code_scenario(n_agents=n_agents, seed=seed, p_crash=p_crash)
+    scenario, specs = build_swarm_code_scenario(n_agents=n_agents, seed=seed, p_crash=p_crash, domain=domain)
     env = SwarmEnv(EnvConfig(max_ticks=max_ticks))
     obs = env.reset_scenario(scenario)
 

@@ -1,0 +1,58 @@
+{
+  "benchmark": "SwarmCodeBench-5Domains-N1024",
+  "N": 1024,
+  "modules_per_domain": 384,
+  "total_modules_per_model": 1920,
+  "base_seed": 960000,
+  "p_crash": 0.05,
+  "modal_runs": [
+    "ap-wZzjIYff6zHCPXFJdCIpVA",
+    "ap-mMTX7MU0LP1sHSTNmLtTik"
+  ],
+  "domains": [
+    {
+      "domain": "etl",
+      "label": "Analytics ETL Pipeline",
+      "seed": 960000,
+      "modules": 384,
+      "base": {"dag_pct": 3.91, "done": 15, "tests_pct": 0.78, "tests_pass": 3, "parse_err_pct": 1.77, "grants": 0, "reclaims": 12, "ticks": 59},
+      "r4_online": {"dag_pct": 100.0, "done": 384, "tests_pct": 83.33, "tests_pass": 320, "parse_err_pct": 0.0, "grants": 565, "reclaims": 23, "ticks": 32}
+    },
+    {
+      "domain": "graph",
+      "label": "Directed Graph (Dijkstra & Kahn)",
+      "seed": 960001,
+      "modules": 384,
+      "base": {"dag_pct": 7.03, "done": 27, "tests_pct": 2.86, "tests_pass": 11, "parse_err_pct": 1.98, "grants": 0, "reclaims": 13, "ticks": 59},
+      "r4_online": {"dag_pct": 100.0, "done": 384, "tests_pct": 79.69, "tests_pass": 306, "parse_err_pct": 0.0, "grants": 526, "reclaims": 20, "ticks": 28}
+    },
+    {
+      "domain": "sql",
+      "label": "In-Memory Relational SQL Engine",
+      "seed": 960002,
+      "modules": 384,
+      "base": {"dag_pct": 4.69, "done": 18, "tests_pct": 4.69, "tests_pass": 18, "parse_err_pct": 1.76, "grants": 0, "reclaims": 17, "ticks": 59},
+      "r4_online": {"dag_pct": 100.0, "done": 384, "tests_pct": 94.01, "tests_pass": 361, "parse_err_pct": 0.0, "grants": 512, "reclaims": 17, "ticks": 25}
+    },
+    {
+      "domain": "ledger",
+      "label": "Double-Entry Financial Ledger & Risk Audit",
+      "seed": 960003,
+      "modules": 384,
+      "base": {"dag_pct": 5.99, "done": 23, "tests_pct": 5.99, "tests_pass": 23, "parse_err_pct": 1.84, "grants": 0, "reclaims": 14, "ticks": 59},
+      "r4_online": {"dag_pct": 100.0, "done": 384, "tests_pct": 98.18, "tests_pass": 377, "parse_err_pct": 0.0, "grants": 565, "reclaims": 28, "ticks": 36}
+    },
+    {
+      "domain": "search",
+      "label": "Inverted Full-Text Search & TF-IDF",
+      "seed": 960004,
+      "modules": 384,
+      "base": {"dag_pct": 6.25, "done": 24, "tests_pct": 6.25, "tests_pass": 24, "parse_err_pct": 1.56, "grants": 0, "reclaims": 21, "ticks": 59},
+      "r4_online": {"dag_pct": 100.0, "done": 384, "tests_pct": 100.0, "tests_pass": 384, "parse_err_pct": 0.0, "grants": 584, "reclaims": 22, "ticks": 34}
+    }
+  ],
+  "totals": {
+    "base": {"dag_pct": 5.57, "done": 107, "tests_pct": 4.11, "tests_pass": 79, "grants": 0, "reclaims": 77, "avg_ticks": 59.0},
+    "r4_online": {"dag_pct": 100.0, "done": 1920, "tests_pct": 91.04, "tests_pass": 1748, "grants": 2752, "reclaims": 110, "parse_err_pct": 0.0, "avg_ticks": 31.0}
+  }
+}

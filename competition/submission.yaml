@@ -28,6 +28,7 @@ result:
     - {label: "train_fam N=64 (10 unseen eps, 900000..900009)", baseline: 5.62, value: 70.89}
     - {label: "train_fam N=256 (10 unseen eps, 901000..901009, 4x unseen scale)", baseline: 3.88, value: 52.85}
     - {label: "SwarmCodeBench N=1024 live Python unit tests (384 modules, r4_online, 29 ticks)", baseline: 2.6, value: 81.25}
+    - {label: "SwarmCodeBench 5-Domain N=1024 live Python unit tests (1,920 modules: ETL/Graph/SQL/Ledger/Search)", baseline: 4.11, value: 91.04}
     - {label: "GSM8K general retention (100 test problems, no Action prefill)", baseline: 93.0, value: 94.0}
     - {label: "HumanEval general retention (164 Python pass@1, no Action prefill)", baseline: 86.6, value: 85.37}
 
@@ -71,6 +72,7 @@ artifacts:
   - "projects/swarm-selforg/docs/online-grpo-r4.md"
   - "projects/swarm-selforg/docs/rigor-eval-900k.md"
   - "projects/swarm-selforg/docs/swarm_code_bench_results.json"
+  - "projects/swarm-selforg/docs/swarm_code_5domains_n1024.json"
 agents:
   - {name: "Antigravity", model: "Gemini"}
 notes: "Set final_review: true and populate finetune.post (X post URL) after uploading r4_online + updated interactive Space to HuggingFace and posting on X before the cutoff."
