@@ -60,15 +60,20 @@ vllm_image = (
     timeout=3600,
     volumes={"/mnt/hf": hf_vol, "/mnt/out": sft_vol},
 )
-def train_and_merge_sft() -> dict:
+def train_and_merge_sft(
+    run_subdir: str = "sft",
+    max_steps: int = -1,
+    learning_rate: float = 1.0e-4,
+    warmup_steps: int = 30,
+) -> dict:
     import torch
     from peft import PeftModel
     from transformers import AutoModelForImageTextToText, AutoProcessor
 
     t0 = time.time()
-    out_dir = Path("/mnt/out/ministral8b/sft/model")
-    final_dir = Path("/mnt/out/ministral8b/sft/final")
-    merged_dir = Path("/mnt/out/ministral8b/sft/merged")
+    out_dir = Path(f"/mnt/out/ministral8b/{run_subdir}/model")
+    final_dir = Path(f"/mnt/out/ministral8b/{run_subdir}/final")
+    merged_dir = Path(f"/mnt/out/ministral8b/{run_subdir}/merged")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # Download sft_train.jsonl from our public HF dataset if not already on volume
@@ -92,7 +97,11 @@ def train_and_merge_sft() -> dict:
         "/workspace/scripts/training/sft.py",
         "/root/sft-ministral3-8b.yaml",
         f"--output_dir={out_dir}",
+        f"--learning_rate={learning_rate}",
+        f"--warmup_steps={warmup_steps}",
     ]
+    if max_steps > 0:
+        cmd += [f"--max_steps={max_steps}", f"--save_steps={max_steps}"]
     print(f"[ministral-sft] Running: {' '.join(cmd)}", flush=True)
     subprocess.run(cmd, cwd="/workspace", check=True)
 
@@ -148,8 +157,19 @@ def eval_model_standard(model_path: str) -> dict:
 
 
 @app.local_entrypoint()
-def main(skip_base_eval: bool = False) -> None:
-    h_sft = train_and_merge_sft.spawn()
+def main(
+    skip_base_eval: bool = False,
+    run_subdir: str = "sft",
+    max_steps: int = -1,
+    learning_rate: float = 1.0e-4,
+    warmup_steps: int = 30,
+) -> None:
+    h_sft = train_and_merge_sft.spawn(
+        run_subdir=run_subdir,
+        max_steps=max_steps,
+        learning_rate=learning_rate,
+        warmup_steps=warmup_steps,
+    )
     h_base = None if skip_base_eval else eval_model_standard.spawn(BASE_MODEL)
 
     sft_res = h_sft.get()

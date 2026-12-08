@@ -39,7 +39,7 @@ except ImportError:  # pragma: no cover - allows CPU dataset-gen & unit tests wi
 DEFAULT_MODEL = "/mnt/out/grpo/r2_kl08/merged"
 HALO_IMAGE = os.environ.get("HALO_IMAGE", "public.ecr.aws/whitecircle/halo:hopper-1.3.0")
 ONLINE_GRPO_GPU = os.environ.get("ONLINE_GRPO_GPU", "H100:2")
-TIMEOUT_MIN = int(os.environ.get("ONLINE_GRPO_TIMEOUT_MIN", "45"))
+TIMEOUT_MIN = int(os.environ.get("ONLINE_GRPO_TIMEOUT_MIN", "75"))
 MIN_ONLINE_SEED = 800_000
 ALL_LINEAR_LORA = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 _HERE_PARENTS = Path(__file__).resolve().parents
@@ -277,8 +277,27 @@ if modal is not None:
         vllm_log_path = run_root / "vllm.log"
         resolved_dataset = Path(dataset_path) if dataset_path else (run_root / "env_grpo_train.jsonl")
 
-        if not Path(model_path).exists():
+        if model_path.startswith("/") and not Path(model_path).exists():
             raise RuntimeError(f"Starting model path does not exist on volume: {model_path}")
+        is_mistral = "mistral" in model_path.lower() or "ministral" in model_path.lower()
+
+        # Stage local /mnt/ merged checkpoints to fast /tmp/ NVMe so vLLM doesn't stall on 9P I/O
+        effective_model_path = model_path
+        if model_path.startswith("/mnt/") and is_mistral:
+            staged_dir = Path("/tmp/staged_mistral_model")
+            if staged_dir.exists():
+                shutil.rmtree(staged_dir)
+            t_stage = time.time()
+            print(f"[online-grpo] Staging {model_path} -> {staged_dir} (NVMe)...", flush=True)
+            shutil.copytree(model_path, staged_dir)
+            # Copy release params.json so vLLM --config-format mistral applies llama-4 query scaling >=16384
+            if not (staged_dir / "params.json").exists():
+                for p in Path("/mnt/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots").glob("*/params.json"):
+                    shutil.copy2(p, staged_dir / "params.json")
+                    print(f"[online-grpo] Copied {p} -> {staged_dir / 'params.json'}", flush=True)
+                    break
+            effective_model_path = str(staged_dir)
+            print(f"[online-grpo] Staged in {time.time() - t_stage:.1f}s", flush=True)
 
         if out_model_dir.exists():
             if any(out_model_dir.glob("checkpoint-*")) or (out_model_dir / "adapter_config.json").exists():
@@ -304,7 +323,7 @@ if modal is not None:
             print(f"[online-grpo] Reusing existing dataset {resolved_dataset} ({n_rows} rows)", flush=True)
 
         cfg = build_online_grpo_config(
-            model_name_or_path=model_path,
+            model_name_or_path=effective_model_path,
             dataset_path=str(resolved_dataset),
             output_dir=str(out_model_dir),
             kl_beta=kl_beta,
@@ -316,6 +335,13 @@ if modal is not None:
             num_generations=num_generations,
             sync_weights_every_n_steps=sync_weights_every_n_steps,
         )
+        if is_mistral:
+            cfg["use_liger_kernel"] = False
+            cfg["lora_target_modules"] = (
+                r".*language_model\.layers\.\d+\."
+                r"(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))"
+            )
+            cfg["rollout_max_episode_tokens"] = 24576
         assert "warmup_ratio" not in cfg, "Halo rejects warmup_ratio; use warmup_steps"
         cfg_path = Path("/tmp/online_grpo.yaml")
         cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
@@ -363,9 +389,9 @@ if modal is not None:
         vllm_cmd = [
             "/opt/vllm-venv/bin/vllm",
             "serve",
-            model_path,
+            effective_model_path,
             "--served-model-name",
-            model_path,
+            effective_model_path,
             "--host",
             "127.0.0.1",
             "--port",
@@ -385,8 +411,12 @@ if modal is not None:
             "processed_logprobs",
             "--enable-prefix-caching",
             "--max-model-len",
-            "32768",
+            "24576" if is_mistral else "32768",
         ]
+        if is_mistral:
+            vllm_cmd += ["--limit-mm-per-prompt", '{"image": 0}', "--config-format", "mistral"]
+            if model_path.startswith("/"):
+                vllm_cmd += ["--load-format", "safetensors", "--tokenizer-mode", "hf"]
         print(f"[online-grpo] Starting vLLM 0.32.0 server on GPU {vllm_gpu}: {' '.join(vllm_cmd)}", flush=True)
         vllm_lfh = vllm_log_path.open("w", encoding="utf-8")
         vllm_proc = subprocess.Popen(
@@ -488,8 +518,14 @@ if modal is not None:
 
         if not skip_merge:
             print(f"[online-grpo] Merging LoRA adapter -> {merged_dir} ...", flush=True)
-            tok = AutoTokenizer.from_pretrained(model_path)
-            base = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.bfloat16, device_map="cpu")
+            if is_mistral:
+                from transformers import AutoModelForImageTextToText, AutoProcessor
+
+                tok = AutoProcessor.from_pretrained(effective_model_path)
+                base = AutoModelForImageTextToText.from_pretrained(effective_model_path, torch_dtype=torch.bfloat16, device_map="cpu")
+            else:
+                tok = AutoTokenizer.from_pretrained(effective_model_path)
+                base = AutoModelForCausalLM.from_pretrained(effective_model_path, torch_dtype=torch.bfloat16, device_map="cpu")
             peft_model = PeftModel.from_pretrained(base, str(adapter_src))
             merged = peft_model.merge_and_unload()
             merged_dir.mkdir(parents=True, exist_ok=True)

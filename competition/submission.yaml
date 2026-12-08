@@ -1,36 +1,34 @@
 schema: 1
 
 # 1. What this is
-track: "ft-hf"
+track: "ft-mistral"
 partner_tracks: ["modal"]
-title: "Zero-Broadcast Decentralized Multi-Agent Self-Organization via 4-Stage Halo 1.3.0 GRPO (SFT -> Offline -> Self-Play -> Online Env-GRPO)"
-description: "Post-trained Qwen/Qwen3-4B-Instruct-2507 with Halo 1.3.0 across a 4-stage curriculum—heuristic SFT warm-start (r2), stabilized Offline GRPO (r2-fix, kl_beta=0.08, --keep-invalid), Iterative Self-Play GRPO (r3_selfplay), and true Online Multi-Turn Env-GRPO (r4_online via Halo 1.3.0 environmental.py + colocated vLLM 0.32.0 with 0.000 nats NCCL parity)—so 8 to 1,024 autonomous agents self-organize complex task DAGs under strict O(d) local observability, zero global broadcast, dynamic peer-mesh formation, atomic capability lending (grant), and 5% node crashes. Achieves 61.87% vs 4.75% base completion (13.0x) across 20 disjoint 900k+ N=64/256 episodes (52.85% at N=256, 10/10 p=0.0020, 72.3% grant efficiency), scales zero-shot 16x to N=1,024 (40.48%, 12.3x budgeted central-greedy, 0.0033% parse errors), beats decentralized backoff on unseen held-out N=32/64 topologies (41.67%/35.85%), preserves general capabilities (GSM8K 93.0% -> 94.0%, HumanEval 86.6% -> 85.37%, 0% format leak), and achieves 100% DAG / 81.25% live unit-test pass rate (29 ticks, 517 grants, 0.00% parse err) vs 2.60% base on 1,024-agent SwarmCodeBench (384 real Python modules)."
+title: "Light-SFT + Online Multi-Turn Env-GRPO for Decentralized Multi-Agent Self-Organization on Ministral-3-8B (Halo 1.3.0)"
+description: "Post-trained mistralai/Ministral-3-8B-Instruct-2512-BF16 with a 2-stage Halo 1.3.0 recipe: a surgical 80-step Light-SFT warm-start (0.16 epoch, lr=2e-5, $0.34) followed by 45-step Online Multi-Turn Environmental GRPO (environmental.py + colocated vLLM 0.32.0 with full-weight NCCL sync, 360 full 60-tick online episodes, beta=0.05, lr=5e-6, $7.90, LoRA targeting only the language tower). Our 4-point ablation shows why the Light-SFT dose is critical: Heavy 2-epoch SFT regresses Base (30.95% -> 21.29%, HumanEval -12.8 pp); pure Zero-SFT Online GRPO reaches 44.49%; while 0.16-epoch Light-SFT + 45-step Online Env-GRPO jumps to 81.46% (+50.51 pp / 2.63x Base, 0.000% parse errors, 0.155% guard violations), reaching 92.60% at N=64 and 70.31% at 8x unseen scale N=256 (~2x backoff 36.6% and 6.3x budgeted central-greedy 11.2%). General capabilities both improve: GSM8K 75.0% -> 88.0% (+13.0 pp), HumanEval 81.10% -> 83.54% (+2.44 pp), 0.0% Action: format leak. On SwarmCodeBench dual-plane Python synthesis, the single 8B weight achieves 100.0% DAG completion and 100.0% live unit-test pass rate across all scales from N=16 through N=1,024 (384/384 modules in 30 ticks)."
 base_commit: "70cd62be9e925056afac9b8fa005bb72573079f8"
 
 # 2. How we run it
 run:
-  command: "python3 projects/swarm-selforg/scripts/run_submission_eval.py --model Patrick34811/swarm-selforg-qwen3-4b-grpo-r4-online --suite standard --seed-offset 0"
-  config: "projects/swarm-selforg/configs/halo/env-grpo-qwen3-4b-instruct-2507.yaml"
+  command: "python3 projects/swarm-selforg/scripts/run_submission_eval.py --model Patrick34811/swarm-selforg-ministral3-8b-online-grpo --suite standard8b --seed-offset 0"
+  config: "projects/swarm-selforg/configs/halo/sft-ministral3-8b.yaml"
   gpus: 1
   hardware: "H100"
-  minutes: 16
+  minutes: 14
 
 # 3. What you measured
 result:
   metric: "unseen-seed multi-agent DAG task completion"
   unit: "%"
-  baseline: 4.75
-  value: 61.87
-  repeats: 20
+  baseline: 30.95
+  value: 81.46
+  repeats: 10
   seed: 900000
-  conditions: "1x H100 (Modal, public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0), Qwen/Qwen3-4B-Instruct-2507 vs Patrick34811/swarm-selforg-qwen3-4b-grpo-r4-online, bfloat16, max_model_len=4096, temperature=0.0, max_tokens=24, stop=['\\n'], 20 disjoint unseen-seed episodes (10 x train_fam N=64 seeds 900000..900009, 10 x train_fam N=256 seeds 901000..901009), p_crash=0.05, max_ticks=60"
+  conditions: "1x H100 (Modal, public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0), mistralai/Ministral-3-8B-Instruct-2512-BF16 vs Patrick34811/swarm-selforg-ministral3-8b-online-grpo, bfloat16, max_model_len=3072, limit_mm_per_prompt={'image':0}, temperature=0.0, max_tokens=24, stop=['\\n'], 10 disjoint unseen-seed episodes (5 x train_fam N=64 seeds 900000..900004, 5 x train_fam N=256 seeds 901000..901004), p_crash=0.05, max_ticks=60"
   points:
-    - {label: "train_fam N=64 (10 unseen eps, 900000..900009)", baseline: 5.62, value: 70.89}
-    - {label: "train_fam N=256 (10 unseen eps, 901000..901009, 4x unseen scale)", baseline: 3.88, value: 52.85}
-    - {label: "SwarmCodeBench N=1024 live Python unit tests (384 modules, r4_online, 29 ticks)", baseline: 2.6, value: 81.25}
-    - {label: "SwarmCodeBench 5-Domain N=1024 live Python unit tests (1,920 modules: ETL/Graph/SQL/Ledger/Search)", baseline: 4.11, value: 91.04}
-    - {label: "GSM8K general retention (100 test problems, no Action prefill)", baseline: 93.0, value: 94.0}
-    - {label: "HumanEval general retention (164 Python pass@1, no Action prefill)", baseline: 86.6, value: 85.37}
+    - {label: "train_fam N=64 (5 unseen eps, 900000..900004)", baseline: 36.56, value: 92.60}
+    - {label: "train_fam N=256 (5 unseen eps, 901000..901004, 8x unseen scale)", baseline: 25.34, value: 70.31}
+    - {label: "GSM8K general retention (100 test problems, no Action prefill)", baseline: 75.0, value: 88.0}
+    - {label: "HumanEval general retention (164 Python pass@1, no Action prefill)", baseline: 81.1, value: 83.54}
 
 # 4. Optimization tracks (opt-* only)
 optimization:
@@ -42,21 +40,21 @@ optimization:
 
 # 5. Post-training tracks (ft-* only)
 finetune:
-  checkpoint: "https://huggingface.co/Patrick34811/swarm-selforg-qwen3-4b-grpo-r4-online"
-  recipe: "projects/swarm-selforg/configs/halo/env-grpo-qwen3-4b-instruct-2507.yaml"
-  command: "MODAL_PROFILE=halo modal run projects/swarm-selforg/scripts/modal_online_grpo.py"
+  checkpoint: "https://huggingface.co/Patrick34811/swarm-selforg-ministral3-8b-online-grpo"
+  recipe: "projects/swarm-selforg/scripts/modal_online_grpo.py"
+  command: "MODAL_PROFILE=halo modal run projects/swarm-selforg/scripts/modal_ministral_sft.py --skip-base-eval --run-subdir sft_light --max-steps 80 --learning-rate 2e-5 --warmup-steps 10 && MODAL_PROFILE=halo PYTHONPATH=projects/swarm-selforg/src modal run projects/swarm-selforg/scripts/modal_online_grpo.py --model-path /mnt/out/ministral8b/sft_light/merged --run-dir /mnt/out/ministral8b/online_r2 --n-agents-csv 8,16,32 --episodes-per-family 20 --seed-start 820000 --max-steps 45 --grad-accum 8 --lr 5e-6 --kl-beta 0.05 --warmup-steps 5"
   dataset: "https://huggingface.co/datasets/Patrick34811/swarm-selforg-halo-datasets"
-  dataset_code: "projects/swarm-selforg/scripts/modal_selfplay_collect_sample.py"
+  dataset_code: "projects/swarm-selforg/src/swarm_selforg/data/build_env_dataset.py"
   generated_with:
-    - "modal: swarm-selforg deterministic simulator + Qwen/Qwen3-4B-Instruct-2507 SFT/GRPO self-play & online env rollouts"
-  eval_command: "python3 projects/swarm-selforg/scripts/run_submission_eval.py --model <MODEL_ID> --suite standard --seed-offset 0"
+    - "modal: 80-step Light-SFT (0.16 epoch) on swarm-selforg deterministic simulator traces + 360 full 60-tick online multi-turn environment rollouts with mistralai/Ministral-3-8B-Instruct-2512-BF16 (zero external LLM teacher)"
+  eval_command: "python3 projects/swarm-selforg/scripts/run_submission_eval.py --model <MODEL_ID> --suite standard8b --seed-offset 0"
   eval_data: "https://huggingface.co/datasets/Patrick34811/swarm-selforg-halo-datasets"
   post: ""
 
 # 6. Best-use tracks
 partner:
-  used: "Modal: all H100 GPU post-training (Halo 1.3.0 SFT r2, Offline GRPO r2-fix, Self-Play GRPO r3, and 2xH100 colocated Online Multi-Turn Env-GRPO r4_online via environmental.py), self-play rollout generation, N=1024 scaling eval, 50-episode 900k rigor eval, 7-scale SwarmCodeBench (N=8..1024), and GSM8K/HumanEval retention eval (~$40 total metered H100 compute)."
-  url: "https://huggingface.co/spaces/Patrick34811/swarm-selforg-halo"
+  used: "Modal: 1xH100 Light-SFT warm-start ($0.34, 4 min) + 2xH100 colocated Halo 1.3.0 Online Multi-Turn Env-GRPO (environmental.py + vLLM 0.32.0 full-weight NCCL sync, $7.90, 50 min) + 1xH100 parallel evaluation (Base vs 4-stage ablation, GSM8K/HumanEval retention, 7-scale SwarmCodeBench N=8..1024)."
+  url: "https://huggingface.co/spaces/Patrick34811/swarm-selforg-ministral-halo"
   video: ""
 
 # 7. Which submission is judged, and the rest
@@ -65,17 +63,14 @@ trajectories:
   - "competition/trajectories.tar.gz"
 builds_on:
   - "https://github.com/whitecircle/halo"
-  - "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
-writeup: "https://huggingface.co/spaces/Patrick34811/swarm-selforg-halo"
+  - "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16"
+writeup: "https://huggingface.co/spaces/Patrick34811/swarm-selforg-ministral-halo"
 artifacts:
-  - "projects/swarm-selforg/docs/FINAL_REPORT_DRAFT.md"
-  - "projects/swarm-selforg/docs/online-grpo-r4.md"
-  - "projects/swarm-selforg/docs/rigor-eval-900k.md"
-  - "projects/swarm-selforg/docs/swarm_code_bench_results.json"
-  - "projects/swarm-selforg/docs/swarm_code_5domains_n1024.json"
+  - "projects/swarm-selforg/docs/ministral8b_online_r2_eval.json"
+  - "projects/swarm-selforg/docs/ministral8b_full_eval.json"
 agents:
   - {name: "Antigravity", model: "Gemini"}
-notes: "Set final_review: true and populate finetune.post (X post URL) after uploading r4_online + updated interactive Space to HuggingFace and posting on X before the cutoff."
-limitations: "Central-greedy baseline uses a budgeted central scheduler (12 actions/tick, view 48); an idealized central-unbounded upper bound (budget=view=N) still scores higher (88.2% at N=1024 vs 40.48% decentralized). Compared to r3_selfplay, r4_online gains +6.55 pp at N=256, +3.18 pp at N=1024, +3.17 pp at held_out N=32, +5.85 pp at held_out N=64, +1.27 pp on HumanEval, and converges 17% faster on N=1024 SwarmCodeBench (29 vs 35 ticks, 517 vs 576 grants), with minor trade-offs on train_fam N=64 (-2.41 pp, still 9/10 p=0.0215 vs backoff) and held_out N=8 (-1.71 pp)."
+notes: "Independent ft-mistral track submission on branch ft-mistral (separate from ft-hf on branch work). Set final_review: true and populate finetune.post after uploading HF model/Space and posting on X."
+limitations: "On SwarmCodeBench, N=16..1,024 all reach 100.0% DAG and 100.0% live unit tests (384/384 modules at N=1,024 in 30 ticks), while the smallest N=8 episode reaches 66.67% (4/6) due to a single agent crash with 0 reclaims/grants in a 1-service cluster. Central-greedy baseline is budget-bounded (12/tick, view 48); central-unbounded oracle remains an upper bound."
 extra:
-  model: "Qwen/Qwen3-4B-Instruct-2507"
+  model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"

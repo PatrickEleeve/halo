@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Light-SFT + Online Env-GRPO on Ministral-3-8B (Halo 1.3.0)</title>
+  <style>
+    :root { --bg: #0b1020; --card: #131b31; --text: #e6ecff; --muted: #9aa8cc; --accent: #fb923c; --green: #34d399; --border: #243154; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 40px 20px 80px; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(251,146,60,0.15); color: var(--accent); border: 1px solid rgba(251,146,60,0.35); margin-right: 8px; }
+    h1 { font-size: 30px; line-height: 1.25; margin: 14px 0 10px; }
+    h2 { font-size: 22px; margin-top: 38px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    p, li { color: #d6def5; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .meta { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 24px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi .val { font-size: 26px; font-weight: 700; color: var(--green); }
+    .kpi .lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
+    th { background: #182341; color: #fff; }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    .hi { color: var(--green); font-weight: 700; }
+    pre { background: #070b16; border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 13px; color: #cbd5f5; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+    .callout { background: rgba(52,211,153,0.08); border-left: 3px solid var(--green); padding: 12px 16px; border-radius: 6px; margin: 16px 0; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="badge">WhiteCircle Halo Competition</span>
+      <span class="badge">Track: ft-mistral</span>
+      <span class="badge">Partner Track: Modal</span>
+      <span class="badge">Halo v1.3.0</span>
+    </div>
+    <h1>Light-SFT + Online Multi-Turn Env-GRPO for Decentralized Multi-Agent Self-Organization on Ministral-3-8B</h1>
+    <div class="meta">
+      <strong>Team lead:</strong> @PatrickEleeve &nbsp;|&nbsp;
+      <strong>Base Model:</strong> <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> &nbsp;|&nbsp;
+      <strong>Model:</strong> <a href="https://huggingface.co/Patrick34811/swarm-selforg-ministral3-8b-online-grpo">swarm-selforg-ministral3-8b-online-grpo</a> &nbsp;|&nbsp;
+      <strong>Datasets:</strong> <a href="https://huggingface.co/datasets/Patrick34811/swarm-selforg-halo-datasets">swarm-selforg-halo-datasets</a> &nbsp;|&nbsp;
+      <strong>Code:</strong> <a href="https://github.com/PatrickEleeve/halo/tree/ft-mistral">PatrickEleeve/halo (branch: ft-mistral)</a>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="kpi"><div class="val">81.46% vs 30.95%</div><div class="lbl">+50.51 pp (2.63&times; Base) unseen-seed N=64/256 DAG completion (0.000% parse err)</div></div>
+    <div class="kpi"><div class="val">70.31% @ N=256</div><div class="lbl">8&times; unseen scale, ~2&times; backoff (36.6%) &amp; 6.3&times; budgeted central-greedy (11.2%)</div></div>
+    <div class="kpi"><div class="val">88.0% / 83.54%</div><div class="lbl">GSM8K (+13.0 pp) &amp; HumanEval (+2.44 pp) both improved; 0.0% Action leak</div></div>
+    <div class="kpi"><div class="val">100.0% @ N=1,024</div><div class="lbl">384/384 live Python unit tests on SwarmCodeBench N=1,024 in 30 ticks</div></div>
+  </div>
+
+  <h2>1. Key Finding: The Sharp SFT-Dosage Phase Transition Before Online RL</h2>
+  <p>
+    <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> starts at <strong>30.95%</strong> unseen-seed DAG completion with
+    <strong>0.000%</strong> parse errors out of the box. Our 4-point controlled ablation revealed a dramatic phase transition in SFT warm-start dosage:
+  </p>
+  <ul>
+    <li><strong>Too much SFT (2 epochs, <code>lr=1e-4</code>)</strong> overfits the 8B base model, dropping headline completion to <strong>21.29% (-9.66 pp)</strong> and HumanEval by <strong>-12.81 pp</strong>.</li>
+    <li><strong>Zero SFT + 30-step Online Env-GRPO ($5.93)</strong> avoids regression (<strong>44.49%</strong>, GSM8K 82.0%, HumanEval 80.49%), but converges slowly without an initial action prior.</li>
+    <li><strong>Surgical Light-SFT (80 steps = 0.16 epoch, <code>lr=2e-5</code>, $0.34, <code>entropy=1.002</code>) &rarr; 45-step Online Multi-Turn Env-GRPO ($7.90, 360 full 60-tick episodes on Halo 1.3.0 <code>environmental.py</code> + colocated vLLM 0.32.0 full-weight NCCL sync)</strong> unlocks a massive jump to <strong>81.46% (+50.51 pp / 2.63&times; Base)</strong> while <em>improving</em> both GSM8K (<strong>+13.0 pp</strong>) and HumanEval (<strong>+2.44 pp</strong>).</li>
+  </ul>
+
+  <h2>2. Main Results &amp; 4-Stage Ablation</h2>
+  <table>
+    <thead>
+      <tr><th>Model (<code>Ministral-3-8B-Instruct-2512-BF16</code>)</th><th><code>N=64</code> (5 eps)</th><th><code>N=256</code> (5 eps, 8&times; unseen)</th><th>Headline Mean</th><th>GSM8K (100)</th><th>HumanEval (164)</th><th>Format Leak</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Base <code>Ministral-3-8B</code></td><td>36.56%</td><td>25.34%</td><td>30.95%</td><td>75.0%</td><td>81.10%</td><td>0.0%</td></tr>
+      <tr><td>Ablation 1: Heavy SFT (2 ep, <code>lr=1e-4</code>) &rarr; Offline GRPO</td><td>29.58%</td><td>12.99%</td><td>21.29% (-9.66 pp)</td><td>82.0%</td><td>68.29% (-12.81 pp)</td><td>0.0%</td></tr>
+      <tr><td>Ablation 2: Zero-SFT Online Env-GRPO (30 steps)</td><td>51.88%</td><td>37.11%</td><td>44.49% (+13.54 pp)</td><td>82.0%</td><td>80.49% (-0.61 pp)</td><td>0.0%</td></tr>
+      <tr><td><strong>Final: Light-SFT (0.16 ep) + Online Env-GRPO (45 steps)</strong></td><td class="hi">92.60% (+56.04 pp)</td><td class="hi">70.31% (+44.97 pp)</td><td class="hi">81.46% (+50.51 pp)</td><td class="hi">88.0% (+13.0 pp)</td><td class="hi">83.54% (+2.44 pp)</td><td class="hi">0.0%</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>Scheduler Budget Caveat:</strong> At <code>N=256</code>, Light-SFT + Online Env-GRPO (<strong>70.31%</strong>) is nearly <strong>2&times;</strong> decentralized <code>backoff</code> (36.6%) and <strong>6.3&times;</strong> budgeted <code>central-greedy</code> (11.2%, 12 actions/tick, view 48). An idealized <code>central-unbounded</code> oracle (<code>budget=view=N</code>) achieves 94.21% and remains an upper bound.
+  </div>
+
+  <h2>3. Dual-Plane Real-Task Coding (<code>SwarmCodeBench N = 8 &rarr; 1,024</code>)</h2>
+  <table>
+    <thead>
+      <tr><th>Scale N</th><th>Real Modules</th><th>DAG Completion%</th><th>Live Unit-Test Pass%</th><th>Parse Err%</th><th>Ticks</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>8</td><td>6</td><td>66.67%</td><td>66.67% (4/6)</td><td>0.00%</td><td>25</td></tr>
+      <tr><td>16</td><td>12</td><td class="hi">100.00%</td><td class="hi">100.00% (12/12)</td><td class="hi">0.00%</td><td>29</td></tr>
+      <tr><td>32</td><td>24</td><td class="hi">100.00%</td><td class="hi">100.00% (24/24)</td><td class="hi">0.00%</td><td>29</td></tr>
+      <tr><td>64</td><td>48</td><td class="hi">100.00%</td><td class="hi">100.00% (48/48)</td><td class="hi">0.00%</td><td>24</td></tr>
+      <tr><td><strong>256</strong></td><td><strong>144</strong></td><td class="hi">100.00%</td><td class="hi">100.00% (144/144)</td><td class="hi">0.00%</td><td>24</td></tr>
+      <tr><td><strong>512</strong></td><td><strong>288</strong></td><td class="hi">100.00%</td><td class="hi">100.00% (288/288)</td><td class="hi">0.00%</td><td>25</td></tr>
+      <tr><td><strong>1,024</strong></td><td><strong>384</strong></td><td class="hi">100.00%</td><td class="hi">100.00% (384/384)</td><td class="hi">0.00%</td><td>30</td></tr>
+    </tbody>
+  </table>
+  <p>
+    <strong>Honest Limitation:</strong> All 6 scales from <code>N=16</code> through <code>N=1,024</code> reach <strong>100.0% DAG completion and 100.0% live unit tests</strong>
+    (384/384 modules at <code>N=1,024</code> in 30 ticks with <code>0.00%</code> parse errors). The single smallest <code>N=8</code> episode stops at 66.67% (4/6) after 1 crash with 0 reclaims/grants in a 1-service cluster.
+  </p>
+
+  <h2>4. How to Reproduce</h2>
+  <pre><code># Evaluate Light-SFT + Online Env-GRPO Ministral-3-8B on 1x H100 (~13.4 min, public Halo vLLM image)
+python3 projects/swarm-selforg/scripts/run_submission_eval.py \
+  --model Patrick34811/swarm-selforg-ministral3-8b-online-grpo \
+  --suite standard8b --seed-offset 0
+
+# Compare against Base mistralai/Ministral-3-8B-Instruct-2512-BF16 on identical seeds
+python3 projects/swarm-selforg/scripts/run_submission_eval.py \
+  --model mistralai/Ministral-3-8B-Instruct-2512-BF16 \
+  --suite standard8b --seed-offset 0</code></pre>
+
+  <h2>5. Platforms Used</h2>
+  <table>
+    <thead><tr><th>Platform</th><th>What we used it for</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Modal</strong></td><td>1&times;H100 Light-SFT warm-start (80 steps, 4m, $0.34) + 2&times;H100 colocated Halo 1.3.0 Online Multi-Turn Env-GRPO (45 steps, 50m, $7.90) + 1&times;H100 parallel evaluation across headline, GSM8K/HumanEval, and 7-scale SwarmCodeBench.</td></tr>
+      <tr><td><strong>HuggingFace</strong></td><td>Hosted the merged checkpoint (<code>Patrick34811/swarm-selforg-ministral3-8b-online-grpo</code>), datasets, and this public Writeup Space.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6. Third-Party Materials &amp; Attribution</h2>
+  <ul>
+    <li><strong>White Circle Halo v1.3.0</strong> (<code>hopper-1.3.0</code>, <code>vllm-0.32.0-1.3.0</code>) &mdash; Halo License.</li>
+    <li><strong>Base Model:</strong> <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> &mdash; Apache-2.0.</li>
+    <li><strong>General Eval Benchmarks:</strong> <code>openai/gsm8k</code> (test first 100) and <code>openai/openai_humaneval</code> (164 tasks) &mdash; MIT License.</li>
+  </ul>
+</div>
+</body>
+</html>

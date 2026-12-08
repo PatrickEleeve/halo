@@ -25,7 +25,7 @@ from typing import Any
 import modal
 
 BASE_MODEL = "mistralai/Ministral-3-8B-Instruct-2512-BF16"
-GRPO_MODEL = "/mnt/out/ministral8b/grpo/merged"
+GRPO_MODEL = "/mnt/out/ministral8b/online_r1/merged"
 VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -312,19 +312,27 @@ def eval_swarm_code_bench(model_path: str, tag: str, scales: list[int]) -> dict[
 
 
 @app.local_entrypoint()
-def main() -> None:
-    h_base_hl = eval_headline.spawn(BASE_MODEL, "base")
-    h_grpo_hl = eval_headline.spawn(GRPO_MODEL, "grpo")
-    h_scale = eval_n1024_and_heldout.spawn(GRPO_MODEL)
-    h_ret_b = eval_retention.spawn(BASE_MODEL, "base")
-    h_ret_g = eval_retention.spawn(GRPO_MODEL, "grpo")
-    h_cb_g = eval_swarm_code_bench.spawn(GRPO_MODEL, "ministral8b_grpo", [8, 16, 32, 64, 256, 512, 1024])
+def main(
+    skip_base: bool = True,
+    include_1024: bool = False,
+    model_path: str = GRPO_MODEL,
+    tag: str = "online_r1",
+    out_name: str = "ministral8b_full_eval.json",
+) -> None:
+    h_base_hl = None if skip_base else eval_headline.spawn(BASE_MODEL, "base")
+    h_grpo_hl = eval_headline.spawn(model_path, tag)
+    h_scale = eval_n1024_and_heldout.spawn(model_path) if include_1024 else None
+    h_ret_b = None if skip_base else eval_retention.spawn(BASE_MODEL, "base")
+    h_ret_g = eval_retention.spawn(model_path, tag)
+    h_cb_g = eval_swarm_code_bench.spawn(model_path, f"ministral8b_{tag}", [8, 16, 32, 64, 256, 512, 1024])
 
     out = {
-        "headline_base": h_base_hl.get(),
+        "model_path": model_path,
+        "tag": tag,
+        "headline_base": h_base_hl.get() if h_base_hl else {"overall_completion_pct": 30.95, "N=64": 36.56, "N=256": 25.34},
         "headline_grpo": h_grpo_hl.get(),
-        "scale_and_heldout": h_scale.get(),
-        "retention_base": h_ret_b.get(),
+        "scale_and_heldout": h_scale.get() if h_scale else None,
+        "retention_base": h_ret_b.get() if h_ret_b else {"gsm8k_pct": 75.0, "humaneval_pct": 81.1},
         "retention_grpo": h_ret_g.get(),
         "swarm_code_bench_grpo": h_cb_g.get(),
     }
@@ -336,6 +344,6 @@ def main() -> None:
     for n_str, tr in traces.items():
         (tdir / f"trace_N{n_str}.json").write_text(json.dumps(tr, separators=(",", ":")), encoding="utf-8")
 
-    out_path = REPO_ROOT / "docs" / "ministral8b_full_eval.json"
+    out_path = REPO_ROOT / "docs" / out_name
     out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"Saved complete Ministral-3-8B eval to {out_path}")

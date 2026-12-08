@@ -44,7 +44,8 @@ HELD_FAMILIES = ("long_chain", "bursty", "skill_scarce")
 def build_suite(suite_name: str, seed_offset: int) -> list[dict]:
     suite: list[dict] = []
     # Standard: 20 unseen-seed episodes (10 x N=64, 10 x N=256)
-    for n_agents, per_fam, base_seed in ((64, 2, 900_000), (256, 2, 901_000)):
+    per_fam_train = 1 if suite_name == "standard8b" else 2
+    for n_agents, per_fam, base_seed in ((64, per_fam_train, 900_000), (256, per_fam_train, 901_000)):
         idx = 0
         for fam in TRAIN_FAMILIES:
             for _ in range(per_fam):
@@ -88,6 +89,11 @@ def evaluate_model(
 
     t0 = time.time()
     print(f"[eval] Loading model: {model_path}", flush=True)
+    extra_kw: dict = {}
+    if "mistral" in model_path.lower() or "ministral" in model_path.lower():
+        extra_kw["limit_mm_per_prompt"] = {"image": 0}
+        if Path(model_path).exists() and (Path(model_path) / "config.json").exists():
+            extra_kw.update({"config_format": "hf", "load_format": "safetensors", "tokenizer_mode": "hf"})
     llm = LLM(
         model_path,
         dtype="bfloat16",
@@ -97,6 +103,7 @@ def evaluate_model(
         enable_prefix_caching=True,
         max_num_batched_tokens=32768,
         seed=vllm_seed,
+        **extra_kw,
     )
     sp = SamplingParams(n=1, temperature=temperature, max_tokens=24, stop=["\n"])
 
@@ -214,7 +221,7 @@ def main() -> int:
     ap.add_argument("--model", default="Patrick34811/swarm-selforg-qwen3-4b-grpo-r3")
     ap.add_argument("--base-model", default="Qwen/Qwen3-4B-Instruct-2507")
     ap.add_argument("--compare-base", action="store_true", help="Also evaluate --base-model on identical seeds")
-    ap.add_argument("--suite", choices=["standard", "full"], default="standard")
+    ap.add_argument("--suite", choices=["standard8b", "standard", "full"], default="standard8b")
     ap.add_argument("--seed-offset", type=int, default=0)
     ap.add_argument("--temperature", type=float, default=0.0)
     ap.add_argument("--max-ticks", type=int, default=60)
