@@ -25,6 +25,12 @@ Headline metric: **61.87%** vs **4.75%** base `Qwen/Qwen3-4B-Instruct-2507` (**+
 - `SwarmCodeBench N=8..1024` (real-task dual-plane Python coding, `r4_online` vs base): **100.0% DAG** across all 7 scales; at `N=1,024` (384 modules): **81.25% (312/384) live unit tests passed vs 2.60% (10/384) base** (31.3×) in **29 ticks** (17% faster than `r3`'s 35 ticks), 517 peer grants, 17 crash reclaims, 0.00% parse errors
 - `SwarmCodeBench 5-Domain N=1,024` (1,920 real Python modules across ETL, Graph, SQL, Financial Ledger, Full-Text Search): **`r4_online` achieves 100.0% DAG (1,920/1,920) and 91.04% live unit tests (1,748/1,920; 22.1× Base's 4.11% = 79/1,920)** with 2,752 peer grants, 110 crash reclaims, 0.00% parse errors, and 31.0 avg ticks (including **100.0% = 384/384** on Search and **98.18% = 377/384** on Financial Ledger)
 - `GSM8K` (100 test, no `Action:` prefill): **93.0% -> 94.0%** (+1.0 pp, 0.0% leak) | `HumanEval` (164 Python `pass@1`): **86.6% -> 85.37%** (-1.23 pp, +1.27 pp recovery over `r3`, 0.0% leak)
+- `15-Seed Rigor Audit @ N=64 (95% Bootstrap CIs, deterministic simulator)`:
+  - **Guard-Off clean completion**: **`71.60% [64.1, 78.9]`** with **`0` corrupted tasks across all 15 episodes (2,880 tasks)** and `0.137%` unchecked violations (vs `281` corrupted tasks on Base `Ministral-3-8B`).
+  - **No-`Action:`-Prefill parity**: **`65.59% [58.5, 73.1]`** (`0.000%` parse err).
+  - **Parameter-shift robustness (fixed action vocabulary)**: `tight_ttl=2 + freeze` `71.56%`, `single_claim=1 + d=1` `83.54%`, `long_ttl=8` `74.65%`.
+  - **Self-org dynamics**: strongest load balance across all tested models (**Load Gini `0.347`**, `91.3%` active participation, **Crash Peer Recovery `65.85%`**).
+- `SwarmCodeBench-Strict` (unsaturated, 164 distinct HumanEval tasks, `N=256`, `p_crash=0.10`, scarce `s2=10%`, **ZERO `ref_code` fallback — strict cascading failure**): **`67.68%` (111/164) strict cascade**, `97.56%` DAG, `84.15%` raw tests, and the **only model emerging bilateral peer `grant` chains (`248 grants`, `157 reclaims`)** compared against 2-stage 8B controls (`Ministral-3-8B` `64.63%`, `0` grants; `Qwen3-8B` `69.51%`, `0` grants).
 
 ## How to reproduce
 
