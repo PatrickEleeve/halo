@@ -1,0 +1,19 @@
+{
+  "model_path": "/mnt/out/ministral8b/online_r2/merged",
+  "tag": "ministral8b_online_r2",
+  "modal_app": "ap-b5oWflzJfawwyuO9M2r5gn",
+  "n_agents": 1024,
+  "total_modules": 1920,
+  "dag_completion_pct": 100.0,
+  "unit_test_pass_pct": 96.56,
+  "unit_tests_passed": 1854,
+  "parse_err_pct": 0.0,
+  "avg_ticks": 29.8,
+  "domains": [
+    {"domain": "etl",    "n_tasks": 384, "dag_completion_pct": 100.0, "unit_test_pass_pct": 100.00, "tests_pass": 384, "parse_err_pct": 0.0, "grants": 0, "reclaims": 0, "ticks": 31},
+    {"domain": "graph",  "n_tasks": 384, "dag_completion_pct": 100.0, "unit_test_pass_pct": 100.00, "tests_pass": 384, "parse_err_pct": 0.0, "grants": 0, "reclaims": 2, "ticks": 23},
+    {"domain": "sql",    "n_tasks": 384, "dag_completion_pct": 100.0, "unit_test_pass_pct": 82.81,  "tests_pass": 318, "parse_err_pct": 0.0, "grants": 0, "reclaims": 1, "ticks": 31},
+    {"domain": "ledger", "n_tasks": 384, "dag_completion_pct": 100.0, "unit_test_pass_pct": 100.00, "tests_pass": 384, "parse_err_pct": 0.0, "grants": 0, "reclaims": 0, "ticks": 32},
+    {"domain": "search", "n_tasks": 384, "dag_completion_pct": 100.0, "unit_test_pass_pct": 100.00, "tests_pass": 384, "parse_err_pct": 0.0, "grants": 0, "reclaims": 0, "ticks": 32}
+  ]
+}

@@ -38,14 +38,17 @@ image = (
 
 
 @app.function(image=image, gpu="H100", cpu=4, memory=49152, timeout=1500)
-def run_judge_command(model_id: str = "Patrick34811/swarm-selforg-qwen3-4b-grpo-r4-online") -> int:
+def run_judge_command(
+    model_id: str = "Patrick34811/swarm-selforg-qwen3-4b-grpo-r4-online",
+    suite: str = "standard",
+) -> int:
     cmd = [
         "python3",
         "/workspace/projects/swarm-selforg/scripts/run_submission_eval.py",
         "--model",
         model_id,
         "--suite",
-        "standard",
+        suite,
         "--seed-offset",
         "0",
     ]
@@ -55,6 +58,9 @@ def run_judge_command(model_id: str = "Patrick34811/swarm-selforg-qwen3-4b-grpo-
 
 
 @app.local_entrypoint()
-def main(model_id: str = "Patrick34811/swarm-selforg-qwen3-4b-grpo-r4-online") -> None:
-    rc = run_judge_command.remote(model_id=model_id)
+def main(
+    model_id: str = "Patrick34811/swarm-selforg-qwen3-4b-grpo-r4-online",
+    suite: str = "standard",
+) -> None:
+    rc = run_judge_command.remote(model_id=model_id, suite=suite)
     print(f"[judge-mirror] PASSED with exit code {rc}")

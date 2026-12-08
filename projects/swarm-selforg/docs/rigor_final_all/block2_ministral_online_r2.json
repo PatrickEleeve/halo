@@ -1,0 +1,203 @@
+{
+  "label": "ministral_online_r2",
+  "model_path": "/mnt/out/ministral8b/online_r2/merged",
+  "n_episodes": 15,
+  "default_dyn": {
+    "completion": {
+      "mean": 90.73,
+      "ci_lo": 85.24,
+      "ci_hi": 95.31
+    },
+    "per_ep_completion": [
+      95.83,
+      90.62,
+      97.92,
+      100.0,
+      80.21,
+      97.92,
+      87.5,
+      100.0,
+      100.0,
+      83.33,
+      94.79,
+      81.77,
+      97.92,
+      89.06,
+      64.06
+    ],
+    "parse_err_pct": 0.0,
+    "guard_viol_pct": 0.308,
+    "load_gini": {
+      "mean": 43.73,
+      "ci_lo": 37.94,
+      "ci_hi": 50.37
+    },
+    "load_gini_mean": 0.4373,
+    "active_agents_pct": {
+      "mean": 79.06,
+      "ci_lo": 72.09,
+      "ci_hi": 85.0
+    },
+    "role_js_bits_mean": 0.0842,
+    "crash_peer_recovery_pct": {
+      "mean": 65.95,
+      "ci_lo": 60.94,
+      "ci_hi": 71.09
+    }
+  },
+  "guard_off": {
+    "completion": {
+      "mean": 84.41,
+      "ci_lo": 69.86,
+      "ci_hi": 94.23
+    },
+    "per_ep_completion": [
+      95.31,
+      91.15,
+      97.92,
+      100.0,
+      77.08,
+      97.92,
+      0.0,
+      100.0,
+      100.0,
+      76.04,
+      94.79,
+      84.9,
+      96.35,
+      89.06,
+      65.62
+    ],
+    "parse_err_pct": 0.0,
+    "guard_viol_pct": 0.142,
+    "clean_completion": {
+      "mean": 82.71,
+      "ci_lo": 68.4,
+      "ci_hi": 92.99
+    },
+    "per_ep_clean": [
+      94.79,
+      88.54,
+      95.31,
+      100.0,
+      70.31,
+      97.92,
+      0.0,
+      100.0,
+      98.44,
+      72.4,
+      93.75,
+      82.81,
+      94.79,
+      89.06,
+      62.5
+    ],
+    "unchecked_viol_pct": 0.669,
+    "corrupted_tasks_total": 63
+  },
+  "no_prefill": {
+    "completion": {
+      "mean": 93.89,
+      "ci_lo": 89.34,
+      "ci_hi": 97.5
+    },
+    "per_ep_completion": [
+      93.23,
+      97.4,
+      98.96,
+      100.0,
+      92.19,
+      96.88,
+      96.35,
+      96.35,
+      98.96,
+      77.08,
+      97.4,
+      92.19,
+      100.0,
+      99.48,
+      71.88
+    ],
+    "parse_err_pct": 0.0,
+    "guard_viol_pct": 1.119
+  },
+  "tight_ttl": {
+    "completion": {
+      "mean": 86.84,
+      "ci_lo": 81.08,
+      "ci_hi": 92.26
+    },
+    "per_ep_completion": [
+      93.23,
+      88.54,
+      73.44,
+      98.44,
+      77.08,
+      92.19,
+      79.69,
+      99.48,
+      100.0,
+      71.88,
+      92.19,
+      83.85,
+      95.83,
+      92.71,
+      64.06
+    ],
+    "parse_err_pct": 0.0,
+    "guard_viol_pct": 0.46
+  },
+  "single_claim": {
+    "completion": {
+      "mean": 93.23,
+      "ci_lo": 87.81,
+      "ci_hi": 97.54
+    },
+    "per_ep_completion": [
+      100.0,
+      92.71,
+      95.31,
+      100.0,
+      80.73,
+      98.96,
+      94.27,
+      100.0,
+      99.48,
+      81.77,
+      98.44,
+      91.15,
+      100.0,
+      100.0,
+      65.62
+    ],
+    "parse_err_pct": 0.0,
+    "guard_viol_pct": 0.273
+  },
+  "long_ttl": {
+    "completion": {
+      "mean": 87.43,
+      "ci_lo": 82.84,
+      "ci_hi": 92.05
+    },
+    "per_ep_completion": [
+      89.58,
+      90.62,
+      95.31,
+      90.62,
+      80.21,
+      98.96,
+      77.08,
+      88.02,
+      96.35,
+      75.0,
+      94.27,
+      78.12,
+      99.48,
+      88.54,
+      69.27
+    ],
+    "parse_err_pct": 0.0,
+    "guard_viol_pct": 0.425
+  },
+  "elapsed_s": 2230.1
+}

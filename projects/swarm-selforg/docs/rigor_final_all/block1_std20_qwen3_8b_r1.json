@@ -1,0 +1,227 @@
+{
+  "finetuned": {
+    "model": "/tmp/rigor_stage_model",
+    "elapsed_s": 1524.7,
+    "overall_completion_pct": 57.13,
+    "overall_parse_err_pct": 0.139,
+    "overall_guard_viol_pct": 0.246,
+    "buckets": {
+      "train_fam N=64": {
+        "episodes": 10,
+        "completion_pct": 54.64,
+        "parse_err_pct": 0.191,
+        "guard_viol_pct": 0.229
+      },
+      "train_fam N=256": {
+        "episodes": 10,
+        "completion_pct": 59.62,
+        "parse_err_pct": 0.087,
+        "guard_viol_pct": 0.262
+      }
+    },
+    "episodes": [
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "pipeline",
+        "seed": 900000,
+        "completion": 0.625,
+        "parse_err_rate": 0.000781,
+        "guard_viol_rate": 0.00026,
+        "acts": 3840
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "pipeline",
+        "seed": 900001,
+        "completion": 0.661458,
+        "parse_err_rate": 0.000808,
+        "guard_viol_rate": 0.000269,
+        "acts": 3712
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "fanout_fanin",
+        "seed": 900002,
+        "completion": 0.5625,
+        "parse_err_rate": 0.001989,
+        "guard_viol_rate": 0.0,
+        "acts": 3520
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "fanout_fanin",
+        "seed": 900003,
+        "completion": 0.427083,
+        "parse_err_rate": 0.001474,
+        "guard_viol_rate": 0.0,
+        "acts": 3392
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "layered_random",
+        "seed": 900004,
+        "completion": 0.682292,
+        "parse_err_rate": 0.002344,
+        "guard_viol_rate": 0.000521,
+        "acts": 3840
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "layered_random",
+        "seed": 900005,
+        "completion": 0.630208,
+        "parse_err_rate": 0.002865,
+        "guard_viol_rate": 0.0,
+        "acts": 3840
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "diamond_mesh",
+        "seed": 900006,
+        "completion": 0.541667,
+        "parse_err_rate": 0.003305,
+        "guard_viol_rate": 0.0,
+        "acts": 3328
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "diamond_mesh",
+        "seed": 900007,
+        "completion": 0.572917,
+        "parse_err_rate": 0.004767,
+        "guard_viol_rate": 0.00053,
+        "acts": 3776
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "scarce_cap",
+        "seed": 900008,
+        "completion": 0.359375,
+        "parse_err_rate": 0.000521,
+        "guard_viol_rate": 0.009635,
+        "acts": 3840
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "scarce_cap",
+        "seed": 900009,
+        "completion": 0.401042,
+        "parse_err_rate": 0.00026,
+        "guard_viol_rate": 0.011719,
+        "acts": 3840
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "pipeline",
+        "seed": 901000,
+        "completion": 0.666667,
+        "parse_err_rate": 0.000977,
+        "guard_viol_rate": 0.0,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "pipeline",
+        "seed": 901001,
+        "completion": 0.610677,
+        "parse_err_rate": 0.000977,
+        "guard_viol_rate": 0.0,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "fanout_fanin",
+        "seed": 901002,
+        "completion": 0.723958,
+        "parse_err_rate": 0.001179,
+        "guard_viol_rate": 0.0,
+        "acts": 13568
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "fanout_fanin",
+        "seed": 901003,
+        "completion": 0.485677,
+        "parse_err_rate": 0.000908,
+        "guard_viol_rate": 0.000182,
+        "acts": 11008
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "layered_random",
+        "seed": 901004,
+        "completion": 0.648438,
+        "parse_err_rate": 0.000521,
+        "guard_viol_rate": 6.5e-05,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "layered_random",
+        "seed": 901005,
+        "completion": 0.652344,
+        "parse_err_rate": 0.001107,
+        "guard_viol_rate": 0.0,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "diamond_mesh",
+        "seed": 901006,
+        "completion": 0.596354,
+        "parse_err_rate": 0.000781,
+        "guard_viol_rate": 0.00013,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "diamond_mesh",
+        "seed": 901007,
+        "completion": 0.643229,
+        "parse_err_rate": 0.000911,
+        "guard_viol_rate": 0.0,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "scarce_cap",
+        "seed": 901008,
+        "completion": 0.479167,
+        "parse_err_rate": 0.000521,
+        "guard_viol_rate": 0.009049,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "scarce_cap",
+        "seed": 901009,
+        "completion": 0.455729,
+        "parse_err_rate": 0.000846,
+        "guard_viol_rate": 0.016797,
+        "acts": 15360
+      }
+    ]
+  },
+  "tag": "qwen3_8b_r1",
+  "orig_model_path": "/mnt/out/qwen3_8b/online_r1/merged"
+}

@@ -1,0 +1,227 @@
+{
+  "finetuned": {
+    "model": "Patrick34811/swarm-selforg-ministral3-8b-online-grpo",
+    "elapsed_s": 1584.7,
+    "overall_completion_pct": 81.41,
+    "overall_parse_err_pct": 0.0,
+    "overall_guard_viol_pct": 0.157,
+    "buckets": {
+      "train_fam N=64": {
+        "episodes": 10,
+        "completion_pct": 94.17,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 0.269
+      },
+      "train_fam N=256": {
+        "episodes": 10,
+        "completion_pct": 68.66,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 0.045
+      }
+    },
+    "episodes": [
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "pipeline",
+        "seed": 900000,
+        "completion": 0.958333,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.000601,
+        "acts": 3328
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "pipeline",
+        "seed": 900001,
+        "completion": 0.979167,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.000744,
+        "acts": 2688
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "fanout_fanin",
+        "seed": 900002,
+        "completion": 0.947917,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.001989,
+        "acts": 3520
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "fanout_fanin",
+        "seed": 900003,
+        "completion": 0.921875,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.000326,
+        "acts": 3072
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "layered_random",
+        "seed": 900004,
+        "completion": 1.0,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.0,
+        "acts": 2112
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "layered_random",
+        "seed": 900005,
+        "completion": 1.0,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.000694,
+        "acts": 2880
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "diamond_mesh",
+        "seed": 900006,
+        "completion": 1.0,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.001267,
+        "acts": 2368
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "diamond_mesh",
+        "seed": 900007,
+        "completion": 0.994792,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.000665,
+        "acts": 3008
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "scarce_cap",
+        "seed": 900008,
+        "completion": 0.848958,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.010677,
+        "acts": 3840
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "scarce_cap",
+        "seed": 900009,
+        "completion": 0.765625,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.009896,
+        "acts": 3840
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "pipeline",
+        "seed": 901000,
+        "completion": 0.722656,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.000521,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "pipeline",
+        "seed": 901001,
+        "completion": 0.78776,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.0,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "fanout_fanin",
+        "seed": 901002,
+        "completion": 0.800781,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.000295,
+        "acts": 13568
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "fanout_fanin",
+        "seed": 901003,
+        "completion": 0.355469,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.0,
+        "acts": 11008
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "layered_random",
+        "seed": 901004,
+        "completion": 0.83724,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 6.5e-05,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "layered_random",
+        "seed": 901005,
+        "completion": 0.731771,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.00026,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "diamond_mesh",
+        "seed": 901006,
+        "completion": 0.578125,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.00013,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "diamond_mesh",
+        "seed": 901007,
+        "completion": 0.78125,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 6.5e-05,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "scarce_cap",
+        "seed": 901008,
+        "completion": 0.582031,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.001497,
+        "acts": 15360
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "scarce_cap",
+        "seed": 901009,
+        "completion": 0.688802,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.001628,
+        "acts": 15360
+      }
+    ]
+  },
+  "tag": "ministral_r2_hf",
+  "orig_model_path": "Patrick34811/swarm-selforg-ministral3-8b-online-grpo"
+}

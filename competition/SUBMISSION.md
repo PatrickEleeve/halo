@@ -26,9 +26,21 @@ Headline metric: **81.46%** vs **30.95%** base `mistralai/Ministral-3-8B-Instruc
 
 - `train_fam N=64` (5 unseen eps, `900000..900004`): **36.56% -> 92.60%** (+56.04 pp, `0.000%` parse errors; `100.0%` on `diamond_mesh`, `95.3%` `layered_random`, `94.8%` `pipeline`, `91.1%` `fanout_fanin`, `81.8%` `scarce_cap`)
 - `train_fam N=256` (5 unseen eps, `901000..901004`, 8× unseen scale): **25.34% -> 70.31%** (+44.97 pp, `0.000%` parse errors — nearly `2×` decentralized `backoff` `36.6%` and `6.3×` budgeted `central-greedy` `11.2%`; `central-unbounded` upper bound `94.21%`)
+- `Clean Judge-Mirror Verification` (zero volumes, pulling `Patrick34811/swarm-selforg-ministral3-8b-online-grpo` directly from public HF Hub): **82.53%** (`N=64`: `92.92%`, `N=256`: `72.14%`, `0.001%` parse err, `841.5s`, exit 0)
+- `train_fam N=1,024` (32× unseen scale, 3 eps `701000..701002`): **55.90%** (`pipeline` `63.54%`, `layered_random` `59.80%`, `scarce_cap` `44.37%`, `0.0000%` parse err — `1.82×` `backoff` `30.7%` and `16.9×` budgeted `central-greedy` `3.3%`)
+- `held_out` unseen topologies: `N=8` **56.95%**, `N=32` **47.74%**, `N=64` **44.44%** (`bursty` `98.96%`)
 - `GSM8K` general retention (100 test, no `Action:` prefill): **75.0% -> 88.0%** (**+13.0 pp**, `0.0%` leak)
 - `HumanEval` general retention (164 Python `pass@1`, no `Action:` prefill): **81.10% -> 83.54%** (**+2.44 pp**, vs `-12.81 pp` with heavy SFT, `0.0%` leak)
 - `SwarmCodeBench N=8..1024` (real-task dual-plane Python synthesis, same 8B weight): **100.0% DAG / 100.0% live unit tests** at `N=16` (12/12), `N=32` (24/24), `N=64` (48/48), `N=256` (144/144, 24 ticks), `N=512` (288/288, 25 ticks), and **`N=1,024` (384/384 modules in 30 ticks, `0.00%` parse err)** (`N=8`: `66.67%` = 4/6 due to 1 crash with 0 reclaims).
+- `5-Domain N=1,024` (1,920 real Python modules across ETL, Graph, SQL, Financial Ledger, Full-Text Search): **100.00% DAG / 96.56% (1,854/1,920) live unit tests** (`etl` 100%, `graph` 100%, `sql` 82.81%, `ledger` 100%, `search` 100%, `0.00%` parse err, 29.8 avg ticks).
+- `Full 20-ep Aligned standard` (`10×N=64` + `10×N=256`, `900000..900009` & `901000..901009`, public HF Hub): **29.55% [25.48, 33.67] -> 81.41% [73.51, 88.57]** (**+51.86 pp / 2.76×**, `20/20` wins, two-sided sign test `p < 1e-5`, `0.000%` parse err, `0.157%` guard viol; `N=64`: `94.17%`, `N=256`: `68.66%`)
+- `Controlled 8B vs. 8B Cross-Family Comparison (20 eps)`: exact-matched 45-step `Qwen/Qwen3-8B r1` reaches `57.13% [52.62, 61.34]` (`Ministral-3-8B` wins `18/20`, `p=0.0004`); extended 90-step `Qwen/Qwen3-8B r2` reaches `65.29% [59.95, 70.53]` (`Ministral-3-8B` wins `18/20`, `p=0.0004`; Base `Qwen3-8B` GSM8K/HE `90.0%/83.54% -> 90.0%/84.76%`).
+- `15-Seed Rigor Audit @ N=64 (95% Bootstrap CIs, deterministic simulator)`:
+  - Guard-Off clean completion: Base `18.89% [12.6, 24.5]` (`281` corrupted tasks) vs `Ministral-3-8B online_r2` **`82.71% [68.4, 93.0]`** (`63` corrupted, 4.5× fewer) vs `Qwen3-4B r4` **`71.60% [64.1, 78.9]`** (`0` corrupted!).
+  - No-`Action:`-Prefill parity: `Ministral-3-8B` **`93.89% [89.3, 97.5]`** (`0.0%` parse err), `Qwen3-8B r2` `73.13% [67.3, 78.3]`, `Qwen3-4B r4` `65.59% [58.5, 73.1]`.
+  - Parameter-shift robustness (fixed action vocabulary): `tight_ttl=2 + freeze` `86.84%`, `single_claim=1 + d=1` `93.23%`, `long_ttl=8` `87.43%`.
+  - Self-org dynamics: Load Gini `0.510 -> 0.437` (`Qwen3-4B`: `0.347`, `Qwen3-8B`: `0.523`), Crash Peer Recovery `49.06% -> 65.95%` (`Qwen3-4B`: `65.85%`, `Qwen3-8B`: `59.67%`).
+- `SwarmCodeBench-Strict` (unsaturated, 164 distinct HumanEval tasks, `N=256`, `p_crash=0.10`, scarce `s2=10%`, **ZERO `ref_code` fallback — strict cascading failure**): Base `55.49%` (91/164) → `Ministral-3-8B online_r2` **`64.63%`** (106/164, `100%` DAG) | `Qwen3-4B r4` **`67.68%`** (111/164, `248 grants`) | `Qwen3-8B r2` **`69.51%`** (114/164, `100%` DAG).
 
 ## How to reproduce
 
@@ -45,7 +57,9 @@ Runs on 1× H100 on the unmodified public Halo vLLM image (`public.ecr.aws/white
 
 ## Limits
 
-- On SwarmCodeBench, `N=16..1,024` all reach `100.0%` DAG completion and `100.0%` live unit-test pass rate (`384/384` modules at `N=1,024`), while the single smallest `N=8` episode stops at `66.67%` (4/6) after 1 agent crash with `0` reclaims/grants in a 1-service cluster.
+- **Why 2-stage 8B models emit `0` peer `grant`s (vs. `248` on 4-stage `Qwen3-4B`)**: This reflects training-recipe differences rather than parameter count. `Qwen3-4B` used 2-epoch SFT + Offline GRPO + homogeneous Self-Play GRPO (where both grantor and grantee were trained policies), whereas both 8B models used 0.16-epoch Light-SFT (because 2-epoch SFT regressed Ministral-3-8B HumanEval by `-12.81 pp`) + single-focal Online Env-GRPO against scripted teammates. Under use-gated grant rewards (`v2_cap_cover_use_gated=True`), single-focal RL against heuristic peers favors high-throughput local `claim/work` (`81.41%` 20-ep Headline) and prunes rare bilateral `grant`s to 0. Multi-focal / homogeneous online self-play after Light-SFT is left to future work.
+- **Simulator scope & parameter shifts**: All metrics are measured in our deterministic clean-room Python simulator (zero `loxeon-runtime` code). Parameter-shift tests (`tight_ttl`, `single_claim`, `long_ttl`) vary rule parameters under a fixed action vocabulary rather than introducing new primitives; self-organization dynamics vary across models (e.g., `Qwen3-8B` Load Gini `0.523` ≈ Base `0.510`).
+- **Template vs. distinct coding**: The 5-domain `N=1,024` sweep replicates 6 parameterized templates across 64 microservices per domain; `SwarmCodeBench-Strict` (164 distinct HumanEval tasks, zero `ref_code` fallback, strict cascading failure) provides the unsaturated distinct-problem benchmark (`64.63%` Ministral vs `55.49%` Base).
 - `central-greedy` is budget-bounded (`12/tick, view 48`); `central-unbounded` (`budget=view=N`) remains an upper bound.
 
 ## Acknowledgment

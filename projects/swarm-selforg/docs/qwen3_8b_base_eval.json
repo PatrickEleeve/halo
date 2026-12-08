@@ -1,0 +1,125 @@
+{
+  "finetuned": {
+    "model": "Qwen/Qwen3-8B",
+    "elapsed_s": 277.2,
+    "overall_completion_pct": 0.12,
+    "overall_parse_err_pct": 0.007,
+    "overall_guard_viol_pct": 0.026,
+    "buckets": {
+      "train_fam N=64": {
+        "episodes": 5,
+        "completion_pct": 0.21,
+        "parse_err_pct": 0.013,
+        "guard_viol_pct": 0.039
+      },
+      "train_fam N=256": {
+        "episodes": 5,
+        "completion_pct": 0.03,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 0.012
+      }
+    },
+    "episodes": [
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "pipeline",
+        "seed": 900000,
+        "completion": 0.0,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.0,
+        "acts": 512
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "fanout_fanin",
+        "seed": 900001,
+        "completion": 0.010417,
+        "parse_err_rate": 0.000651,
+        "guard_viol_rate": 0.0,
+        "acts": 1536
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "layered_random",
+        "seed": 900002,
+        "completion": 0.0,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.001953,
+        "acts": 512
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "diamond_mesh",
+        "seed": 900003,
+        "completion": 0.0,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.0,
+        "acts": 512
+      },
+      {
+        "split": "train_fam",
+        "N": 64,
+        "family": "scarce_cap",
+        "seed": 900004,
+        "completion": 0.0,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.0,
+        "acts": 512
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "pipeline",
+        "seed": 901000,
+        "completion": 0.0,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.0,
+        "acts": 2048
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "fanout_fanin",
+        "seed": 901001,
+        "completion": 0.001302,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.000601,
+        "acts": 3328
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "layered_random",
+        "seed": 901002,
+        "completion": 0.0,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.0,
+        "acts": 2048
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "diamond_mesh",
+        "seed": 901003,
+        "completion": 0.0,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.0,
+        "acts": 2048
+      },
+      {
+        "split": "train_fam",
+        "N": 256,
+        "family": "scarce_cap",
+        "seed": 901004,
+        "completion": 0.0,
+        "parse_err_rate": 0.0,
+        "guard_viol_rate": 0.0,
+        "acts": 2048
+      }
+    ]
+  }
+}

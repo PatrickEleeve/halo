@@ -76,7 +76,7 @@ def eval_headline(model_path: str, tag: str) -> dict[str, Any]:
     return json.loads(out_p.read_text(encoding="utf-8"))["finetuned"]
 
 
-@app.function(image=image, gpu="H100", cpu=4, memory=49152, timeout=1800, volumes={"/mnt/hf": hf_vol, "/mnt/out": sft_vol})
+@app.function(image=image, gpu="H100", cpu=4, memory=49152, timeout=3000, volumes={"/mnt/hf": hf_vol, "/mnt/out": sft_vol})
 def eval_n1024_and_heldout(model_path: str) -> dict[str, Any]:
     import torch
     from vllm import LLM, SamplingParams
@@ -206,12 +206,17 @@ def eval_retention(model_path: str, tag: str) -> dict[str, Any]:
     from vllm import LLM, SamplingParams
 
     t0 = time.time()
+    is_mistral = "mistral" in model_path.lower() or "ministral" in model_path.lower()
+    is_qwen3_8b = "qwen3_8b" in model_path.lower() or "qwen3-8b" in model_path.lower()
     model_path = _stage_local(model_path)
-    extra_kw: dict[str, Any] = {"limit_mm_per_prompt": {"image": 0}}
-    if Path(model_path).exists():
-        extra_kw.update({"config_format": "hf", "load_format": "safetensors", "tokenizer_mode": "hf"})
+    extra_kw: dict[str, Any] = {}
+    if is_mistral:
+        extra_kw["limit_mm_per_prompt"] = {"image": 0}
+        if Path(model_path).exists():
+            extra_kw.update({"config_format": "hf", "load_format": "safetensors", "tokenizer_mode": "hf"})
     llm = LLM(model_path, dtype="bfloat16", max_model_len=4096, gpu_memory_utilization=0.88, seed=0, **extra_kw)
     sp = SamplingParams(n=1, temperature=0.0, max_tokens=512)
+    chat_kw: dict[str, Any] = {"chat_template_kwargs": {"enable_thinking": False}} if is_qwen3_8b else {}
 
     # 1. GSM8K (100 test)
     gsm = load_dataset("openai/gsm8k", "main", split="test[:100]")
@@ -219,7 +224,7 @@ def eval_retention(model_path: str, tag: str) -> dict[str, Any]:
         [{"role": "user", "content": f"Solve step by step and put the final numeric answer after ####.\n\n{row['question']}"}]
         for row in gsm
     ]
-    g_outs = llm.chat(g_msgs, sp, use_tqdm=False)
+    g_outs = llm.chat(g_msgs, sp, use_tqdm=False, **chat_kw)
     g_ok = g_leak = 0
     for row, out in zip(gsm, g_outs, strict=True):
         txt = out.outputs[0].text
@@ -243,7 +248,7 @@ def eval_retention(model_path: str, tag: str) -> dict[str, Any]:
         ]
         for row in he
     ]
-    h_outs = llm.chat(h_msgs, sp, use_tqdm=False)
+    h_outs = llm.chat(h_msgs, sp, use_tqdm=False, **chat_kw)
     h_ok = h_leak = 0
     for row, out in zip(he, h_outs, strict=True):
         txt = out.outputs[0].text
@@ -283,10 +288,13 @@ def eval_swarm_code_bench(model_path: str, tag: str, scales: list[int]) -> dict[
     from run_swarm_code_bench import run_scale_episode
 
     t0 = time.time()
+    is_mistral = "mistral" in model_path.lower() or "ministral" in model_path.lower()
     model_path = _stage_local(model_path)
-    extra_kw: dict[str, Any] = {"limit_mm_per_prompt": {"image": 0}}
-    if Path(model_path).exists():
-        extra_kw.update({"config_format": "hf", "load_format": "safetensors", "tokenizer_mode": "hf"})
+    extra_kw: dict[str, Any] = {}
+    if is_mistral:
+        extra_kw["limit_mm_per_prompt"] = {"image": 0}
+        if Path(model_path).exists():
+            extra_kw.update({"config_format": "hf", "load_format": "safetensors", "tokenizer_mode": "hf"})
     llm = LLM(
         model_path,
         dtype="bfloat16",
@@ -311,14 +319,81 @@ def eval_swarm_code_bench(model_path: str, tag: str, scales: list[int]) -> dict[
     return {"tag": tag, "results": rows, "traces": traces, "elapsed_s": round(time.time() - t0, 1)}
 
 
+@app.function(image=image, gpu="H100", cpu=4, memory=49152, timeout=2400, volumes={"/mnt/hf": hf_vol, "/mnt/out": sft_vol})
+def eval_5domains_1024(model_path: str, tag: str) -> dict[str, Any]:
+    import torch
+    from vllm import LLM
+
+    if "/root" not in sys.path:
+        sys.path.insert(0, "/root")
+    from run_swarm_code_bench import run_scale_episode
+
+    t0 = time.time()
+    is_mistral = "mistral" in model_path.lower() or "ministral" in model_path.lower()
+    model_path = _stage_local(model_path)
+    extra_kw: dict[str, Any] = {}
+    if is_mistral:
+        extra_kw["limit_mm_per_prompt"] = {"image": 0}
+        if Path(model_path).exists():
+            extra_kw.update({"config_format": "hf", "load_format": "safetensors", "tokenizer_mode": "hf"})
+    llm = LLM(
+        model_path,
+        dtype="bfloat16",
+        max_model_len=3072,
+        max_num_seqs=512,
+        max_num_batched_tokens=32768,
+        gpu_memory_utilization=0.90,
+        enable_prefix_caching=True,
+        seed=0,
+        **extra_kw,
+    )
+    domains = ["etl", "graph", "sql", "ledger", "search"]
+    rows = []
+    for i, dom in enumerate(domains):
+        m, _ = run_scale_episode(1024, llm=llm, model_name=tag, seed=960_000 + i, max_ticks=60, record_trace=False, domain=dom)
+        m["domain"] = dom
+        rows.append(m)
+        print(
+            f"[ministral-5dom:{tag}] domain={dom:6s} N=1024 | DAG={m['dag_completion_pct']:6.2f}% "
+            f"| Tests={m['unit_test_pass_pct']:6.2f}% ({m['tests_pass']}/{m['n_tasks']}) "
+            f"| parse={m['parse_err_pct']:.2f}% | grants={m['grants']} reclaims={m['reclaims']} ticks={m['ticks']}",
+            flush=True,
+        )
+    del llm
+    gc.collect()
+    torch.cuda.empty_cache()
+    return {"tag": tag, "results": rows, "elapsed_s": round(time.time() - t0, 1)}
+
+
 @app.local_entrypoint()
 def main(
     skip_base: bool = True,
     include_1024: bool = False,
+    parity_only: bool = False,
+    scale_only: bool = False,
     model_path: str = GRPO_MODEL,
     tag: str = "online_r1",
     out_name: str = "ministral8b_full_eval.json",
 ) -> None:
+    if scale_only:
+        res = eval_n1024_and_heldout.remote(model_path)
+        out_path = REPO_ROOT / "docs" / out_name
+        out_path.write_text(json.dumps({"model_path": model_path, "tag": tag, "scale_and_heldout": res}, indent=2), encoding="utf-8")
+        print(f"Saved Ministral-3-8B scale_and_heldout eval to {out_path}")
+        return
+    if parity_only:
+        h_scale = eval_n1024_and_heldout.spawn(model_path)
+        h_5dom = eval_5domains_1024.spawn(model_path, f"ministral8b_{tag}")
+        out = {
+            "model_path": model_path,
+            "tag": tag,
+            "scale_and_heldout": h_scale.get(),
+            "five_domains_1024": h_5dom.get(),
+        }
+        out_path = REPO_ROOT / "docs" / out_name
+        out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
+        print(f"Saved Ministral-3-8B parity eval to {out_path}")
+        return
     h_base_hl = None if skip_base else eval_headline.spawn(BASE_MODEL, "base")
     h_grpo_hl = eval_headline.spawn(model_path, tag)
     h_scale = eval_n1024_and_heldout.spawn(model_path) if include_1024 else None

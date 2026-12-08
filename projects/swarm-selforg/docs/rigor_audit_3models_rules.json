@@ -1,0 +1,82 @@
+{
+  "ministral_base": {
+    "label": "ministral_base",
+    "model_path": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+    "rule_tight_ttl_freeze": {
+      "completion_pct": 41.98,
+      "parse_err_pct": 0.0,
+      "guard_viol_pct": 1.954
+    },
+    "rule_single_claim_d1": {
+      "completion_pct": 79.38,
+      "parse_err_pct": 0.0,
+      "guard_viol_pct": 3.625
+    },
+    "rule_long_ttl": {
+      "completion_pct": 49.27,
+      "parse_err_pct": 0.0,
+      "guard_viol_pct": 1.676
+    },
+    "elapsed_s": 497.1
+  },
+  "ministral_online_r2": {
+    "label": "ministral_online_r2",
+    "model_path": "/mnt/out/ministral8b/online_r2/merged",
+    "rule_tight_ttl_freeze": {
+      "completion_pct": 92.19,
+      "parse_err_pct": 0.0,
+      "guard_viol_pct": 0.358
+    },
+    "rule_single_claim_d1": {
+      "completion_pct": 94.17,
+      "parse_err_pct": 0.0,
+      "guard_viol_pct": 0.189
+    },
+    "rule_long_ttl": {
+      "completion_pct": 87.29,
+      "parse_err_pct": 0.0,
+      "guard_viol_pct": 0.395
+    },
+    "elapsed_s": 428.5
+  },
+  "qwen3_4b_r4": {
+    "label": "qwen3_4b_r4",
+    "model_path": "/mnt/out/grpo/r4_online/merged",
+    "rule_tight_ttl_freeze": {
+      "completion_pct": 85.1,
+      "parse_err_pct": 0.0,
+      "guard_viol_pct": 0.114
+    },
+    "rule_single_claim_d1": {
+      "completion_pct": 85.0,
+      "parse_err_pct": 0.0,
+      "guard_viol_pct": 0.567
+    },
+    "rule_long_ttl": {
+      "completion_pct": 70.31,
+      "parse_err_pct": 0.0,
+      "guard_viol_pct": 0.145
+    },
+    "elapsed_s": 303.6
+  },
+  "qwen3_8b_converged": {
+    "label": "qwen3_8b_converged",
+    "model_path": "/mnt/out/qwen3_8b/online_r2/merged",
+    "rule_tight_ttl_freeze": {
+      "completion_pct": 65.42,
+      "parse_err_pct": 0.113,
+      "guard_viol_pct": 0.156
+    },
+    "rule_single_claim_d1": {
+      "completion_pct": 64.58,
+      "parse_err_pct": 0.043,
+      "guard_viol_pct": 0.21
+    },
+    "rule_long_ttl": {
+      "completion_pct": 59.9,
+      "parse_err_pct": 0.145,
+      "guard_viol_pct": 0.216
+    },
+    "elapsed_s": 527.5
+  }
+}

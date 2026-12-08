@@ -1,0 +1,179 @@
+{
+  "model_path": "/mnt/out/ministral8b/online_r2/merged",
+  "tag": "online_r2",
+  "scale_and_heldout": {
+    "summary": {
+      "held_out N=8": 56.95,
+      "held_out N=32": 47.74,
+      "held_out N=64": 44.44,
+      "train_fam N=1024": 55.9
+    },
+    "held_out": [
+      {
+        "split": "held_out N=8",
+        "N": 8,
+        "family": "long_chain",
+        "seed": 902000,
+        "completion_pct": 62.5,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 6.4583
+      },
+      {
+        "split": "held_out N=8",
+        "N": 8,
+        "family": "long_chain",
+        "seed": 902001,
+        "completion_pct": 45.83,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 6.25
+      },
+      {
+        "split": "held_out N=8",
+        "N": 8,
+        "family": "bursty",
+        "seed": 902002,
+        "completion_pct": 100.0,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 0.0
+      },
+      {
+        "split": "held_out N=8",
+        "N": 8,
+        "family": "bursty",
+        "seed": 902003,
+        "completion_pct": 41.67,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 1.4706
+      },
+      {
+        "split": "held_out N=8",
+        "N": 8,
+        "family": "skill_scarce",
+        "seed": 902004,
+        "completion_pct": 29.17,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 24.1279
+      },
+      {
+        "split": "held_out N=8",
+        "N": 8,
+        "family": "skill_scarce",
+        "seed": 902005,
+        "completion_pct": 62.5,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 23.7069
+      },
+      {
+        "split": "held_out N=32",
+        "N": 32,
+        "family": "long_chain",
+        "seed": 903000,
+        "completion_pct": 18.75,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 0.6771
+      },
+      {
+        "split": "held_out N=32",
+        "N": 32,
+        "family": "long_chain",
+        "seed": 903001,
+        "completion_pct": 20.83,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 1.9271
+      },
+      {
+        "split": "held_out N=32",
+        "N": 32,
+        "family": "bursty",
+        "seed": 903002,
+        "completion_pct": 91.67,
+        "parse_err_pct": 0.0665,
+        "guard_viol_pct": 0.266
+      },
+      {
+        "split": "held_out N=32",
+        "N": 32,
+        "family": "bursty",
+        "seed": 903003,
+        "completion_pct": 95.83,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 0.0638
+      },
+      {
+        "split": "held_out N=32",
+        "N": 32,
+        "family": "skill_scarce",
+        "seed": 903004,
+        "completion_pct": 26.04,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 12.1354
+      },
+      {
+        "split": "held_out N=32",
+        "N": 32,
+        "family": "skill_scarce",
+        "seed": 903005,
+        "completion_pct": 33.33,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 13.2812
+      },
+      {
+        "split": "held_out N=64",
+        "N": 64,
+        "family": "long_chain",
+        "seed": 904000,
+        "completion_pct": 13.02,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 0.3385
+      },
+      {
+        "split": "held_out N=64",
+        "N": 64,
+        "family": "bursty",
+        "seed": 904001,
+        "completion_pct": 98.96,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 0.0
+      },
+      {
+        "split": "held_out N=64",
+        "N": 64,
+        "family": "skill_scarce",
+        "seed": 904002,
+        "completion_pct": 21.35,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 5.008
+      }
+    ],
+    "n1024": [
+      {
+        "split": "train_fam N=1024",
+        "N": 1024,
+        "family": "pipeline",
+        "seed": 701000,
+        "completion_pct": 63.54,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 0.0
+      },
+      {
+        "split": "train_fam N=1024",
+        "N": 1024,
+        "family": "scarce_cap",
+        "seed": 701001,
+        "completion_pct": 44.37,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 0.1383
+      },
+      {
+        "split": "train_fam N=1024",
+        "N": 1024,
+        "family": "layered_random",
+        "seed": 701002,
+        "completion_pct": 59.8,
+        "parse_err_pct": 0.0,
+        "guard_viol_pct": 0.0033
+      }
+    ],
+    "elapsed_s": 1834.7
+  }
+}

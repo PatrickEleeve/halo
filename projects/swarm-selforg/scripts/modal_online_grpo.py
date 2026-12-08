@@ -342,6 +342,8 @@ if modal is not None:
                 r"(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))"
             )
             cfg["rollout_max_episode_tokens"] = 24576
+        if "qwen3_8b" in model_path.lower() or "qwen3-8b" in model_path.lower():
+            cfg["rollout_thinking"] = False
         assert "warmup_ratio" not in cfg, "Halo rejects warmup_ratio; use warmup_steps"
         cfg_path = Path("/tmp/online_grpo.yaml")
         cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
