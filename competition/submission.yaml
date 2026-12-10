@@ -51,7 +51,7 @@ finetune:
     - "modal: swarm-selforg deterministic simulator + Qwen/Qwen3-4B-Instruct-2507 SFT/GRPO self-play & online env rollouts"
   eval_command: "python3 projects/swarm-selforg/scripts/run_submission_eval.py --model <MODEL_ID> --suite standard --seed-offset 0"
   eval_data: "https://huggingface.co/datasets/Patrick34811/swarm-selforg-halo-datasets"
-  post: ""
+  post: "https://x.com/TONYPAN91241629/status/2130922779130081314"
 
 # 6. Best-use tracks
 partner:
@@ -60,7 +60,7 @@ partner:
   video: ""
 
 # 7. Which submission is judged, and the rest
-final_review: false
+final_review: true
 trajectories:
   - "competition/trajectories.tar.gz"
 builds_on:
@@ -75,7 +75,7 @@ artifacts:
   - "projects/swarm-selforg/docs/swarm_code_5domains_n1024.json"
 agents:
   - {name: "Antigravity", model: "Gemini"}
-notes: "Set final_review: true and populate finetune.post (X post URL) after uploading r4_online + updated interactive Space to HuggingFace and posting on X before the cutoff."
+notes: "Final ft-hf submission on branch work (with partner_tracks: [modal]). All HuggingFace models, datasets, and interactive 3-model 60-FPS Writeup Space are public."
 limitations: "Central-greedy baseline uses a budgeted central scheduler (12 actions/tick, view 48); an idealized central-unbounded upper bound (budget=view=N) still scores higher (88.2% at N=1024 vs 40.48% decentralized). Compared to r3_selfplay, r4_online gains +6.55 pp at N=256, +3.18 pp at N=1024, +3.17 pp at held_out N=32, +5.85 pp at held_out N=64, +1.27 pp on HumanEval, and converges 17% faster on N=1024 SwarmCodeBench (29 vs 35 ticks, 517 vs 576 grants), with minor trade-offs on train_fam N=64 (-2.41 pp, still 9/10 p=0.0215 vs backoff) and held_out N=8 (-1.71 pp)."
 extra:
   model: "Qwen/Qwen3-4B-Instruct-2507"
