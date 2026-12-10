@@ -49,7 +49,7 @@ finetune:
     - "modal: 80-step Light-SFT (0.16 epoch) on swarm-selforg deterministic simulator traces + 360 full 60-tick online multi-turn environment rollouts with mistralai/Ministral-3-8B-Instruct-2512-BF16 (zero external LLM teacher)"
   eval_command: "python3 projects/swarm-selforg/scripts/run_submission_eval.py --model <MODEL_ID> --suite standard8b --seed-offset 0"
   eval_data: "https://huggingface.co/datasets/Patrick34811/swarm-selforg-halo-datasets"
-  post: ""
+  post: "https://x.com/TONYPAN91241629/status/2130922948248609054"
 
 # 6. Best-use tracks
 partner:
@@ -58,7 +58,7 @@ partner:
   video: ""
 
 # 7. Which submission is judged, and the rest
-final_review: false
+final_review: true
 trajectories:
   - "competition/trajectories.tar.gz"
 builds_on:
@@ -73,7 +73,7 @@ artifacts:
   - "projects/swarm-selforg/docs/ministral8b_full_eval.json"
 agents:
   - {name: "Antigravity", model: "Gemini"}
-notes: "Independent ft-mistral track submission on branch ft-mistral (separate from ft-hf on branch work). Set final_review: true and populate finetune.post after uploading HF model/Space and posting on X."
+notes: "Final independent ft-mistral submission on branch ft-mistral (with partner_tracks: [modal]; separate from ft-hf on branch work). All HuggingFace models, datasets, and interactive 3-model 60-FPS Writeup Space are public."
 limitations: "Training-recipe trade-off: both 2-stage 8B models (0.16-ep Light-SFT + single-focal Online Env-GRPO against scripted teammates) prune bilateral peer grants to 0 under use-gated rewards (unlike 4-stage Qwen3-4B which ran 2-ep SFT + homogeneous self-play and emits 248 grants on SwarmCodeBench-Strict), because full 2-ep SFT on Ministral-3-8B severely degraded HumanEval (-12.8 pp). All metrics are measured in our clean-room deterministic Python simulator; parameter-shift tests keep a fixed action vocabulary; central-greedy is budget-bounded (12/tick, view 48) while central-unbounded remains an upper bound."
 extra:
   model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
